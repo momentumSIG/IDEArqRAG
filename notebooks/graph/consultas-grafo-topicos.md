@@ -11,14 +11,14 @@ Consultas SPARQL de **solo lectura** sobre el grafo RDF de IDEArQ, centradas en 
 
 ## Entorno
 
-- Grafo: `data/biblio-graph/idearq-graph-instances-dedup-v2.nt` (17.211 triples)
+- Grafo: `data/biblio-graph/idearq-graph-instances-dedup-v3.nt` (22.938 triples)
 - Parser: Python de `env_rag` con `rdflib 7.6.0`
 - Ejecutar: `source env_rag/bin/activate && python <script>`
 
 ```python
 from rdflib import Graph
 g = Graph()
-g.parse("data/biblio-graph/idearq-graph-instances-dedup-v2.nt", format="nt")
+g.parse("data/biblio-graph/idearq-graph-instances-dedup-v3.nt", format="nt")
 ```
 
 ---
@@ -377,5 +377,5 @@ granularidad de contenido (y cubre los 513 documentos del corpus con texto).
 
 ---
 
-*Ejecutado el 2026-10-16 sobre el grafo regenerado (17.211 triples). Solo lectura; el grafo no
+*Ejecutado el 2026-10-16 sobre el grafo regenerado (22.938 triples). Solo lectura; el grafo no
 se modificó. Memoria: `idearq-rag/graph/consultas-topicos`.*

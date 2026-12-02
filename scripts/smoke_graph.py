@@ -24,7 +24,7 @@ import time
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_GRAPH = PROJECT_ROOT / "data" / "biblio-graph" / "idearq-graph-instances-dedup-v2.nt"
+DEFAULT_GRAPH = PROJECT_ROOT / "data" / "biblio-graph" / "idearq-graph-instances-dedup-v3.nt"
 
 PREDICATE_DCTERMS = "<http://purl.org/dc/terms/>"
 PREDICATE_FOAF = "<http://xmlns.com/foaf/0.1/>"

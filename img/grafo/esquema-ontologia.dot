@@ -1,0 +1,37 @@
+
+digraph esquema {
+  graph [rankdir=TB, bgcolor="white", pad=0.4, nodesep=0.55, ranksep=0.8,
+         splines=true, fontname="Arial", newrank=true,
+         label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6">
+      <TR>
+        <TD ALIGN="LEFT"><FONT POINT-SIZE="12" COLOR="#1F3A5F">&#9679;</FONT><FONT POINT-SIZE="11" COLOR="#475569"> agentes</FONT></TD>
+        <TD ALIGN="LEFT"><FONT POINT-SIZE="12" COLOR="#2E9E5B">&#9679;</FONT><FONT POINT-SIZE="11" COLOR="#475569"> publicaciones</FONT></TD>
+        <TD ALIGN="LEFT"><FONT POINT-SIZE="12" COLOR="#D98324">&#9679;</FONT><FONT POINT-SIZE="11" COLOR="#475569"> revistas</FONT></TD>
+        <TD ALIGN="LEFT"><FONT POINT-SIZE="12" COLOR="#7B5EA7">&#9679;</FONT><FONT POINT-SIZE="11" COLOR="#475569"> temas</FONT></TD>
+        <TD ALIGN="LEFT"><FONT POINT-SIZE="12" COLOR="#A63446">&#9679;</FONT><FONT POINT-SIZE="11" COLOR="#475569"> organización y roles</FONT></TD>
+      </TR>
+      <TR><TD COLSPAN="5" ALIGN="LEFT"><FONT POINT-SIZE="10" COLOR="#64748B">Grafo bibliográfico IDEArq · ontología v6 · 22.938 triples.  Trazo continuo: instanciado (recuento real).  Trazo discontinuo: declarado sin instancias.</FONT></TD></TR>
+    </TABLE>>, labelloc="b", labeljust="c"];
+  node  [shape=box, fontname="Arial", margin="0.16,0.10"];
+  edge  [fontname="Arial", fontsize=10, color="#64748B", arrowsize=0.65];
+
+  persona [label=<<B><FONT POINT-SIZE="13" COLOR="#1F3A5F">Persona</FONT></B><BR/><FONT POINT-SIZE="9" COLOR="#64748B">foaf:Person · 2.409</FONT>>, style="rounded,filled", fillcolor="#E8EEF6", color="#1F3A5F", penwidth=1.8, width=2.5];
+  publicacion [label=<<B><FONT POINT-SIZE="13" COLOR="#2E9E5B">Publicación</FONT></B><BR/><FONT POINT-SIZE="9" COLOR="#64748B">bibo:Document · 1.159</FONT>>, style="rounded,filled", fillcolor="#DDF2E5", color="#2E9E5B", penwidth=1.8, width=2.5];
+  revista [label=<<B><FONT POINT-SIZE="13" COLOR="#D98324">Revista</FONT></B><BR/><FONT POINT-SIZE="9" COLOR="#64748B">bibo:Journal · 89</FONT>>, style="rounded,filled", fillcolor="#FCEEDC", color="#D98324", penwidth=1.8, width=2.5];
+  tema [label=<<B><FONT POINT-SIZE="13" COLOR="#7B5EA7">Tema</FONT></B><BR/><FONT POINT-SIZE="9" COLOR="#64748B">skos:Concept · 29</FONT>>, style="rounded,filled", fillcolor="#EDE5F8", color="#7B5EA7", penwidth=1.8, width=2.5];
+  membresia [label=<<B><FONT POINT-SIZE="13" COLOR="#A63446">Membresía</FONT></B><BR/><FONT POINT-SIZE="9" COLOR="#64748B">org:Membership · 1.697</FONT>>, style="rounded,filled", fillcolor="#FDF0F2", color="#A63446", penwidth=1.8, width=2.5];
+  organizacion [label=<<B><FONT POINT-SIZE="13" COLOR="#A63446">Organización</FONT></B><BR/><FONT POINT-SIZE="9" COLOR="#64748B">foaf:Organization · 318</FONT>>, style="rounded,filled", fillcolor="#FDF0F2", color="#A63446", penwidth=1.8, width=2.5];
+  rol [label=<<B><FONT POINT-SIZE="13" COLOR="#A63446">Rol</FONT></B><BR/><FONT POINT-SIZE="9" COLOR="#64748B">org:Role · 0</FONT>>, style="rounded,filled,dashed", fillcolor="white", color="#A63446", penwidth=1.8, width=2.5];
+
+  persona -> publicacion [label="dc:creator\n4.207", color="#1F3A5F", penwidth=3.0];
+  publicacion -> revista [label="dc:isPartOf\n464", color="#D98324", penwidth=1.8];
+  publicacion -> tema [label="dc:subject\n918", color="#7B5EA7", penwidth=1.8];
+  publicacion -> organizacion [label="dc:publisher\n0", color="#94A3B8", style=dotted, fontcolor="#64748B"];
+  membresia -> persona [label="org:member\n1.697", color="#A63446", penwidth=1.8, fontcolor="#A63446", constraint=false];
+  membresia -> organizacion [label="org:organization\n1.697", color="#A63446", penwidth=1.8, fontcolor="#A63446"];
+  membresia -> rol [label="org:role\n0", color="#A63446", style=dashed, fontcolor="#A63446"];
+
+  {rank=same; persona;}
+  {rank=same; publicacion; membresia;}
+  {rank=same; revista; tema; organizacion; rol;}
+}

@@ -1,0 +1,41 @@
+
+graph ego {
+  graph [splines=true, bgcolor="white", pad=0.35, fontname="Arial",
+         label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6"><TR><TD ALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#1F3A5F">&#9679;</FONT><FONT POINT-SIZE="14" COLOR="#475569"> autor</FONT></TD><TD ALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#4A90D9">&#9679;</FONT><FONT POINT-SIZE="14" COLOR="#475569"> coautor</FONT></TD><TD ALIGN="LEFT"><FONT POINT-SIZE="15" COLOR="#2E9E5B">&#9679;</FONT><FONT POINT-SIZE="14" COLOR="#475569"> artículo</FONT></TD></TR></TABLE>>, labelloc="b", labeljust="c", outputorder=edgesfirst];
+  node  [fontname="Arial", margin="0.08,0.05"];
+  edge  [fontname="Arial"];
+
+  "autor" [label=<<B><FONT POINT-SIZE="22" COLOR="white">Gonzalo Aranda Jiménez</FONT></B><BR/><FONT POINT-SIZE="9.5" COLOR="#CBD5E1">5 artículos en IDEArq</FONT>>, shape=box, style="rounded,filled", fillcolor="#1F3A5F", color="#1F3A5F", penwidth=1.3, width=3.10, height=0.78, pos="0.00,0.00!", pin=true];
+  "http://idearq.org/resource/article/955790" [label=<<B><FONT POINT-SIZE="15" COLOR="#1F2937">Funerary Practices in</FONT><BR/><FONT POINT-SIZE="15" COLOR="#1F2937">Megalithic Tombs during…</FONT></B><BR/><FONT POINT-SIZE="12" COLOR="#64748B">2023</FONT>>, shape=note, style="rounded,filled", fillcolor="#DDF2E5", color="#2E9E5B", penwidth=1.3, width=3.03, height=0.74, pos="0.00,273.60!", pin=true];
+  "http://idearq.org/resource/article/958695" [label=<<B><FONT POINT-SIZE="15" COLOR="#1F2937">The Tempo of the Iberian</FONT><BR/><FONT POINT-SIZE="15" COLOR="#1F2937">Megalithic Rituals in t…</FONT></B><BR/><FONT POINT-SIZE="12" COLOR="#64748B">2022</FONT>>, shape=note, style="rounded,filled", fillcolor="#DDF2E5", color="#2E9E5B", penwidth=1.3, width=3.03, height=0.74, pos="325.26,84.55!", pin=true];
+  "http://idearq.org/resource/article/487907" [label=<<B><FONT POINT-SIZE="15" COLOR="#1F2937">Una Alabarda Argárica en</FONT><BR/><FONT POINT-SIZE="15" COLOR="#1F2937">la Motilla de El Retama…</FONT></B><BR/><FONT POINT-SIZE="12" COLOR="#64748B">2022</FONT>>, shape=note, style="rounded,filled", fillcolor="#DDF2E5", color="#2E9E5B", penwidth=1.3, width=3.03, height=0.74, pos="201.02,-221.35!", pin=true];
+  "http://idearq.org/resource/article/958660" [label=<<B><FONT POINT-SIZE="15" COLOR="#1F2937">The Radiocarbon</FONT><BR/><FONT POINT-SIZE="15" COLOR="#1F2937">Chronology and Temporal…</FONT></B><BR/><FONT POINT-SIZE="12" COLOR="#64748B">2020</FONT>>, shape=note, style="rounded,filled", fillcolor="#DDF2E5", color="#2E9E5B", penwidth=1.3, width=3.03, height=0.74, pos="-201.02,-221.35!", pin=true];
+  "http://idearq.org/resource/article/955778" [label=<<B><FONT POINT-SIZE="15" COLOR="#1F2937">A Radiocarbon Dating</FONT><BR/><FONT POINT-SIZE="15" COLOR="#1F2937">Approach to the Deposit…</FONT></B><BR/><FONT POINT-SIZE="12" COLOR="#64748B">2020</FONT>>, shape=note, style="rounded,filled", fillcolor="#DDF2E5", color="#2E9E5B", penwidth=1.3, width=3.03, height=0.74, pos="-325.26,84.55!", pin=true];
+  "http://idearq.org/resource/author/derek_hamilton" [label=<<B><FONT POINT-SIZE="13" COLOR="#1F2937">Derek Hamilton (4)</FONT></B>>, shape=box, style="rounded,filled", fillcolor="#E8F1FB", color="#4A90D9", penwidth=1.3, width=2.08, height=0.36, pos="-359.72,396.09!", pin=true];
+  "http://idearq.org/resource/author/margarita_sanchez_romero" [label=<<B><FONT POINT-SIZE="13" COLOR="#1F2937">Margarita Sánchez Rom… (4)</FONT></B>>, shape=box, style="rounded,filled", fillcolor="#E8F1FB", color="#4A90D9", penwidth=1.3, width=2.83, height=0.36, pos="-524.10,252.81!", pin=true];
+  "http://idearq.org/resource/author/marta_diaz_zorita_bonilla" [label=<<B><FONT POINT-SIZE="13" COLOR="#1F2937">Marta Díaz-Zorita Bon… (4)</FONT></B>>, shape=box, style="rounded,filled", fillcolor="#E8F1FB", color="#4A90D9", penwidth=1.3, width=2.83, height=0.36, pos="-609.65,42.86!", pin=true];
+  "http://idearq.org/resource/author/lara_milesi_garcia" [label=<<B><FONT POINT-SIZE="13" COLOR="#1F2937">Lara Milesi García (2)</FONT></B>>, shape=box, style="rounded,filled", fillcolor="#E8F1FB", color="#4A90D9", penwidth=1.3, width=2.46, height=0.36, pos="359.72,396.09!", pin=true];
+  "http://idearq.org/resource/author/milesi_lara" [label=<<B><FONT POINT-SIZE="13" COLOR="#1F2937">Milesi, Lara (2)</FONT></B>>, shape=box, style="rounded,filled", fillcolor="#E8F1FB", color="#4A90D9", penwidth=1.3, width=1.90, height=0.36, pos="-582.05,-151.29!", pin=true];
+
+  "autor" -- "http://idearq.org/resource/article/955790" [color="#1F3A5F", penwidth=2.4, arrowsize=0.45];
+  "autor" -- "http://idearq.org/resource/article/958695" [color="#1F3A5F", penwidth=2.4, arrowsize=0.45];
+  "autor" -- "http://idearq.org/resource/article/487907" [color="#1F3A5F", penwidth=2.4, arrowsize=0.45];
+  "autor" -- "http://idearq.org/resource/article/958660" [color="#1F3A5F", penwidth=2.4, arrowsize=0.45];
+  "autor" -- "http://idearq.org/resource/article/955778" [color="#1F3A5F", penwidth=2.4, arrowsize=0.45];
+  "http://idearq.org/resource/author/derek_hamilton" -- "http://idearq.org/resource/article/955790" [color="#94A3B8", penwidth=1.0, arrowsize=0.45];
+  "http://idearq.org/resource/author/derek_hamilton" -- "http://idearq.org/resource/article/958695" [color="#94A3B8", penwidth=1.0, arrowsize=0.45];
+  "http://idearq.org/resource/author/derek_hamilton" -- "http://idearq.org/resource/article/958660" [color="#94A3B8", penwidth=1.0, arrowsize=0.45];
+  "http://idearq.org/resource/author/derek_hamilton" -- "http://idearq.org/resource/article/955778" [color="#94A3B8", penwidth=1.0, arrowsize=0.45];
+  "http://idearq.org/resource/author/margarita_sanchez_romero" -- "http://idearq.org/resource/article/955790" [color="#94A3B8", penwidth=1.0, arrowsize=0.45];
+  "http://idearq.org/resource/author/margarita_sanchez_romero" -- "http://idearq.org/resource/article/958695" [color="#94A3B8", penwidth=1.0, arrowsize=0.45];
+  "http://idearq.org/resource/author/margarita_sanchez_romero" -- "http://idearq.org/resource/article/958660" [color="#94A3B8", penwidth=1.0, arrowsize=0.45];
+  "http://idearq.org/resource/author/margarita_sanchez_romero" -- "http://idearq.org/resource/article/955778" [color="#94A3B8", penwidth=1.0, arrowsize=0.45];
+  "http://idearq.org/resource/author/marta_diaz_zorita_bonilla" -- "http://idearq.org/resource/article/955790" [color="#94A3B8", penwidth=1.0, arrowsize=0.45];
+  "http://idearq.org/resource/author/marta_diaz_zorita_bonilla" -- "http://idearq.org/resource/article/958695" [color="#94A3B8", penwidth=1.0, arrowsize=0.45];
+  "http://idearq.org/resource/author/marta_diaz_zorita_bonilla" -- "http://idearq.org/resource/article/958660" [color="#94A3B8", penwidth=1.0, arrowsize=0.45];
+  "http://idearq.org/resource/author/marta_diaz_zorita_bonilla" -- "http://idearq.org/resource/article/955778" [color="#94A3B8", penwidth=1.0, arrowsize=0.45];
+  "http://idearq.org/resource/author/lara_milesi_garcia" -- "http://idearq.org/resource/article/955790" [color="#94A3B8", penwidth=1.0, arrowsize=0.45];
+  "http://idearq.org/resource/author/lara_milesi_garcia" -- "http://idearq.org/resource/article/958695" [color="#94A3B8", penwidth=1.0, arrowsize=0.45];
+  "http://idearq.org/resource/author/milesi_lara" -- "http://idearq.org/resource/article/958660" [color="#94A3B8", penwidth=1.0, arrowsize=0.45];
+  "http://idearq.org/resource/author/milesi_lara" -- "http://idearq.org/resource/article/955778" [color="#94A3B8", penwidth=1.0, arrowsize=0.45];
+}

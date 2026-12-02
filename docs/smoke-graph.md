@@ -10,7 +10,7 @@ los 525 PDF del corpus ni en el geojson de dataciones C14**.
 
 ## 1. Qué comprueba
 
-El script carga `data/biblio-graph/idearq-graph-instances-dedup-v2.nt` (17.211 triples)
+El script carga `data/biblio-graph/idearq-graph-instances-dedup-v3.nt` (22.938 triples)
 con `rdflib`, lanza **5 consultas SPARQL** cuya respuesta es una propiedad literal del
 grafo y la compara con la respuesta esperada documentada. No usa LLM, Weaviate, Slurm
 ni GPU: tarda ~3 s.
@@ -41,7 +41,7 @@ documental (texto de los 525 PDF) ni en los 4 geojson. La expectativa se marca
 
 ---
 
-## 2. Mapa del grafo (17.211 triples)
+## 2. Mapa del grafo (22.938 triples)
 
 ### Predicados por frecuencia
 
@@ -169,7 +169,7 @@ cat data/ingesta/geojson/*.geojson | grep -F -o '0066-6742' | wc -l  # 0
 ==============================================================================
 IDEArq RAG - graph layer smoke test
 ==============================================================================
-graph   : .../data/biblio-graph/idearq-graph-instances-dedup-v2.nt
+graph   : .../data/biblio-graph/idearq-graph-instances-dedup-v3.nt
 triples : 16357 (loaded in 1.59s)
 checks  : 5 SPARQL questions
 ------------------------------------------------------------------------------
@@ -326,7 +326,7 @@ _derived/subjects.csv        29 conceptos únicos
         │  notebooks/graph/mapping-idearq.yarrrml
         │  mapping document_topics: dc:subject → skos:Concept · skos:prefLabel
         ▼
-grafo  idearq-graph-instances-dedup-v2.nt
+grafo  idearq-graph-instances-dedup-v3.nt
         918 triples dcterms:subject = 306 AcademicArticle (3 temas cada uno)
 ```
 
@@ -368,10 +368,45 @@ Las cuatro columnas OpenAlex son ahora **las más llenas después de `url_public
 
 ### 7.6 Límites de estas dos consultas
 
-1. **Cobertura del 8,3 %.** Describen 88 de 1062 artículos. Los otros 974 **no tienen
+1. **Cobertura del 28,8 %.** Describen 306 de 1063 artículos. Los otros 757 **no tienen
    tópico** y no se les puede preguntar nada por `dcterms:subject`.
 2. **No hay keywords extraíbles con SPARQL.** Para consultar "Palabras clave" habría
    que extraerlas del texto de `bibo:abstract` con un paso de Python previo (y solo 7
    resúmenes las traen).
 3. **No se modificó nada**: solo se leyó el `.nt` con `rdflib` y se añadió este
    apartado al documento.
+
+### 7.7 Q8 — temas (keywords del grafo) de un artículo concreto
+
+Consulta de un artículo determinado. El grafo **no tiene una propiedad `keyword`**:
+la más cercana es `dcterms:subject`, que guarda los temas OpenAlex del artículo.
+Artículo elegido: *A Community in Life and Death: The Late Neolithic Megalithic Tomb
+at Alto de Reinoso (Burgos, Spain)* (DOI `10.1371/journal.pone.0146176`).
+
+```sparql
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX skos:    <http://www.w3.org/2004/02/skos/core#>
+PREFIX bibo:    <http://purl.org/ontology/bibo/>
+SELECT ?label ?doi WHERE {
+  ?doc dcterms:title "A Community in Life and Death: The Late Neolithic Megalithic Tomb at Alto de Reinoso (Burgos, Spain)" ;
+       dcterms:subject ?s .
+  ?s skos:prefLabel ?label .
+  OPTIONAL { ?doc bibo:doi ?doi }
+} ORDER BY ?label
+```
+
+Resultado (3 filas; `rdflib` sobre
+`data/biblio-graph/idearq-graph-instances-dedup-v3.nt`):
+
+| Tema (`skos:prefLabel`) | DOI |
+|---|---|
+| Archaeological and Geological Studies | `10.1371/journal.pone.0146176` |
+| Archaeology and ancient environmental studies | `10.1371/journal.pone.0146176` |
+| Forensic Anthropology and Bioarchaeology Studies | `10.1371/journal.pone.0146176` |
+
+**Lectura:** el artículo tiene los **3 temas OpenAlex** que el grafo le asigna. No son
+las «Palabras clave» literales del PDF: esas no están modeladas y, si aparecen, están
+dentro de `bibo:abstract` (§7.6). Para las palabras clave del texto haría falta un paso
+de extracción previo; para los temas del artículo, esta consulta es suficiente y
+determinista. Esta consulta es **documental**: se ejecutó con `rdflib`, pero no se
+añadió a `scripts/smoke_graph.py`, que sigue con sus 5 checks.

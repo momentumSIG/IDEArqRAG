@@ -11,7 +11,8 @@ Generación y mantenimiento del grafo RDF en `data/biblio-graph/`.
 | `referencias_clean.csv` | Datos | 1.174 artículos bibliográficos (input) |
 | `idearq-biblio-v6.ttl` | Ontología | BIBO 1.3 + extensiones dc, foaf, org, skos |
 | `idearq-graph-instances.nt` | Intermedio | Grafo original (se regenera con el notebook de mapeo) |
-| `idearq-graph-instances-dedup-v2.nt` | **Output final** | Grafo limpio (17.211 triples, 2.409 autores) |
+| `idearq-graph-instances-dedup-v2.nt` | Intermedio | Grafo limpio sin afiliaciones (17.211 triples, 2.409 autores) |
+| `idearq-graph-instances-dedup-v3.nt` | **Output final** | Grafo limpio + afiliaciones institucionales (22.938 triples, 318 organizaciones) |
 | `keywords_openalex_idearq.csv` | Datos | Enriquecimiento OpenAlex (TSV/cp1252, 662 filas, solo artículos desde 2000) — fuente de las columnas `*_openalex` |
 | `_derived/` | Intermedios | CSVs normalizados para Morph-KGC |
 
@@ -48,7 +49,30 @@ Ejecuté `notebooks/graph/explorar-coautorias.py`:
 - Lee el grafo limpio
 - Genera HTML interactivo con pyvis (red de autores-artículos-revistas)
 
-### 4. Crear interfaz de consultas
+### 4. Enriquecer con afiliaciones institucionales
+
+Ejecuté `scripts/enrich_afiliaciones_openalex.py`:
+- Lee el grafo v2 y consulta en OpenAlex las autorías de los 306 trabajos con `openalex_id`
+- Empareja cada autoría con su `foaf:Person` del grafo, **solo contra los `dc:creator`
+  de ese mismo artículo** (slug exacto y, si falla, tokens significativos + iniciales)
+- Escribe `idearq-graph-instances-dedup-v3.nt` **solo añadiendo** triples:
+  `foaf:Organization`, `org:Membership`, `org:member` y `org:organization`
+- La organización se identifica con su URI de **ROR** (312/312), así que el nodo es
+  enlazable fuera de IDEArq
+
+Resultado: 1.697 membresías persona-organización, 1.048 personas con al menos una
+institución, 1.859 de 1.950 autorías emparejadas (95%). Las 79 sin emparejar son
+autores que OpenAlex lista y el CSV no trae, o variantes de nombre que no encajan.
+
+La normalización de nombres es la pieza delicada: la puntuación **no ASCII**
+(guion tipográfico U+2010, apóstrofos) tiene que convertirse en separador antes de
+descartar los caracteres no ASCII. Al revés, `Lalueza‐Fox` se convierte en
+`laluezafox` y el autor pierde todas sus afiliaciones en silencio.
+
+> Las respuestas de la API se cachean en `_derived/openalex_authorships.json`:
+> a partir de la segunda ejecución el script funciona sin red y es determinista.
+
+### 5. Crear interfaz de consultas
 `notebooks/graph/consultas-grafo.ipynb`:
 - Carga el grafo v2 por defecto
 - 11 queries predefinidas (autores, journals, documentos, estadísticas)
@@ -177,6 +201,11 @@ referencias_clean.csv + idearq-biblio-v6.ttl
      │                            ▼
      │                    dedup-v2.nt  (2,409 autores, 17,211 triples)
      │                            │
+     │                            ▼
+     │                    [enrich_afiliaciones_openalex.py]
+     │                            │
+     │                            ▼
+     │                    dedup-v3.nt  (+1,697 membresías, 318 organizaciones)
      │                            ├──► [consultas-grafo.ipynb]  (queries SPARQL)
      │                            │
      │                            └──► [explorar-coautorias.py]  (HTML interactivo)
@@ -220,7 +249,8 @@ RAG/
 │   ├── keywords_openalex_idearq.csv       ← enriquecimiento OpenAlex (662 filas, ≥2000)
 │   ├── idearq-biblio-v6.ttl               ← ontología BIBO
 │   ├── idearq-graph-instances.nt          ← grafo original
-│   ├── idearq-graph-instances-dedup-v2.nt ← grafo limpio
+│   ├── idearq-graph-instances-dedup-v2.nt ← grafo limpio (sin afiliaciones)
+│   ├── idearq-graph-instances-dedup-v3.nt ← grafo final (+ afiliaciones OpenAlex)
 │   └── _derived/
 │       ├── docs.csv                       ← documentos normalizados
 │       ├── authors.csv                    ← autores (1 por fila)

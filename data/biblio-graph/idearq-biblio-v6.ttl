@@ -331,6 +331,13 @@ org:memberOf rdf:type owl:ObjectProperty ;
              rdfs:comment "Indicates that an agent (person or other organization) is a member of the Organization with no indication of the nature of that membership or the role played. Note that the choice of property name is not meant to limit the property to only formal membership arrangements, it is also intended to cover related concepts such as affiliation or other involvement in the organization. Extensions can specialize this relationship to indicate particular roles within the organization or more nuanced relationships to the organization."@en .
 
 
+###  https://www.w3.org/ns/org#organization
+org:organization rdf:type owl:ObjectProperty ;
+                 rdfs:domain org:Membership ;
+                 rdfs:range foaf:Organization ;
+                 rdfs:comment "Indicates an Organization to which the membership relates."@en .
+
+
 ###  https://www.w3.org/ns/org#role
 org:role rdf:type owl:ObjectProperty ;
          rdfs:domain org:Membership ;
