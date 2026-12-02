@@ -13,7 +13,7 @@
 #SBATCH --export=ALL
 
 # ============================================================
-# IDEArq RAG — evaluación completa (32 preguntas) con hit@k y MRR.
+# IDEArq RAG — evaluación completa (34 preguntas) con hit@k y MRR.
 #
 # RONDA 1 (esta): CTX_MODE=no_distance
 #   El contexto lleva las COORDENADAS de los yacimientos pero NO los km ya
@@ -48,6 +48,9 @@ if ! type module >/dev/null 2>&1; then
     # shellcheck disable=SC1091
     source /etc/profile.d/modules.sh 2>/dev/null || true
 fi
+# Optional GPU runtime for Ollama. This job also runs correctly on CPU-only nodes;
+# the module load is best-effort so the same script still supports CPU rounds.
+module load cuda/12.8.0 2>/dev/null || true
 
 ROOT="$STORE_LUSTRE/idearq-rag"
 REPO="$STORE/idearq-rag"
@@ -79,18 +82,24 @@ PORT=11435
 OLLAMA_HOME_DIR="${TMPDIR:-/tmp}/ollama-home-${SLURM_JOB_ID:-manual}"
 
 # ── Palancas de la ronda ────────────────────────────────────────────────────
-export EVAL_SMOKE_ONLY=false        # las 32 preguntas
+export EVAL_SMOKE_ONLY=false        # las 34 preguntas
 export EVAL_RUN_RAGAS=false         # sin juez Qwen3-14B
 export EVAL_RUN_GENERATION=true     # SÍ queremos la respuesta en el CSV
 export EVAL_NUM_PREDICT=1024       # tope de tokens de respuesta (antes -1 = sin tope; una divagación llegaba a ~2 h)
 export CTX_MODE=no_distance         # coordenadas sí, km NO: que lo calcule el LLM
-export GEO_USE_CITY_COORDS=0        # ronda 1 SIN la tabla de ciudades de referencia:
-                                    # sin punto de referencia no hay distancia que el
-                                    # código pueda calcular, así que el LLM lo hace todo
+# Ronda 3: Q33 necesita la tabla de capitales para resolver «capital de Jaén».
+# Se puede desactivar con GEO_USE_CITY_COORDS=0 para reproducir la ronda 1.
+export GEO_USE_CITY_COORDS="${GEO_USE_CITY_COORDS:-1}"
+export GEO_CITY_COORDS_FILE="${GEO_CITY_COORDS_FILE:-$REPO/data/geo/capitales_provincias.csv}"
 export EVAL_STRATEGIES="${EVAL_STRATEGIES:-vector,hybrid_0.5}"
 
 log "=========================================================="
 log "eval-mrr-hit: node=$(hostname -s) job=${SLURM_JOB_ID:-?}"
+if command -v nvidia-smi >/dev/null 2>&1; then
+    log "GPU: $(nvidia-smi --query-gpu=name,memory.total --format=csv,noheader 2>/dev/null | tr '\n' ';')"
+else
+    log "GPU: nvidia-smi unavailable (CPU fallback)"
+fi
 log "notebook=$NOTEBOOK"
 log "output=$OUT_NB"
 log "CTX_MODE=$CTX_MODE | GEO_USE_CITY_COORDS=${GEO_USE_CITY_COORDS:-1} | EVAL_STRATEGIES=$EVAL_STRATEGIES"

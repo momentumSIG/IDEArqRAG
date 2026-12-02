@@ -77,6 +77,10 @@ if [ ! -x "$PY" ]; then
     exit 2
 fi
 
+# Ronda 3: Q33 necesita la tabla de capitales para «capital de Jaén».
+export GEO_USE_CITY_COORDS="${GEO_USE_CITY_COORDS:-1}"
+export GEO_CITY_COORDS_FILE="${GEO_CITY_COORDS_FILE:-$STORE/idearq-rag/data/geo/capitales_provincias.csv}"
+
 ARGS=(--fase "${FASE:-A}")
 if [ "${SMOKE:-0}" = "1" ]; then
     ARGS+=(--smoke)

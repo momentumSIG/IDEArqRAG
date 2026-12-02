@@ -85,22 +85,31 @@ DEFAULT_TEMP = 0.5
 
 MQ_GENERATOR_MODEL = "hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q8_0"
 MQ_GENERATOR_TEMP = 0.2
-RAGAS_JUDGE = "hf.co/unsloth/Qwen3-14B-GGUF:Q6_K"
+MQ_GENERATOR_NUM_CTX = int(os.environ.get("MQ_GENERATOR_NUM_CTX", "4096"))
+MQ_GENERATOR_NUM_PREDICT = int(os.environ.get("MQ_GENERATOR_NUM_PREDICT", "256"))
+RAGAS_JUDGE = os.environ.get(
+    "RAGAS_JUDGE", "hf.co/unsloth/Qwen3-14B-GGUF:Q6_K"
+)
+RAGAS_MAX_WORKERS = int(os.environ.get("RAGAS_MAX_WORKERS", "1"))
+RAGAS_JUDGE_NUM_CTX = int(os.environ.get("RAGAS_JUDGE_NUM_CTX", "32768"))
+RAGAS_JUDGE_NUM_PREDICT = int(os.environ.get("RAGAS_JUDGE_NUM_PREDICT", "-1"))
 N_QUERIES = 4
 RRF_K = 60
 K_CONTEXT = 10  # final docs in the LLM context
 RERANKER_MODEL = "BAAI/bge-reranker-v2-m3"
 RERANK_K_RETRIEVAL = 10
 RERANK_TOP_N = 5
+GEN_NUM_PREDICT = int(os.environ.get("EVAL_NUM_PREDICT", "1024"))
 
 BM25_PROPS = ["content", "tipologia_crono", "unidad_territorial"]
 RETURN_PROPS = [
     "content", "filename", "doc_type", "yacimiento_nombre",
     "tipologia_crono", "unidad_territorial", "year", "language", "chunk_index",
+    "yacimiento_id", "lat", "lon",
 ]
 
 GRAPH_PATH = (
-    PROJECT_ROOT / "data" / "biblio-graph" / "idearq-graph-instances-dedup-v2.nt"
+    PROJECT_ROOT / "data" / "biblio-graph" / "idearq-graph-instances-dedup-v3.nt"
 )
 GRAPH_TOP_N = 5
 
@@ -352,11 +361,12 @@ def load_items(smoke: bool) -> List[Dict[str, Any]]:
 
     raw = get_eval_items()
     items = []
-    for entry in raw:
+    for qid, entry in enumerate(raw, start=1):
         inp = entry.get("input") or {}
         out = entry.get("expected_output") or {}
         items.append(
             {
+                "qid": qid,
                 "question": inp.get("question"),
                 "ground_truth": out.get("ground_truth"),
                 "tipo": inp.get("tipo"),
@@ -430,7 +440,7 @@ def get_gen_llm(llm_key: str, temperature: float, ollama_base: str):
             model=model,
             temperature=float(temperature),
             num_ctx=16384,
-            num_predict=-1,
+            num_predict=GEN_NUM_PREDICT,
             base_url=ollama_base,
         )
     return _LLM_CACHE[cache_key]
@@ -443,6 +453,8 @@ def get_mq_llm(ollama_base: str):
         _MQ_LLMS["default"] = ChatOllama(
             model=MQ_GENERATOR_MODEL,
             temperature=MQ_GENERATOR_TEMP,
+            num_ctx=MQ_GENERATOR_NUM_CTX,
+            num_predict=MQ_GENERATOR_NUM_PREDICT,
             base_url=ollama_base,
         )
     return _MQ_LLMS["default"]
@@ -993,7 +1005,8 @@ def build_judge(ollama_base: str):
         model=RAGAS_JUDGE,
         temperature=0.1,
         format="json",
-        num_ctx=32768,
+        num_ctx=RAGAS_JUDGE_NUM_CTX,
+        num_predict=RAGAS_JUDGE_NUM_PREDICT,
         think=False,
         base_url=ollama_base,
     )
@@ -1011,7 +1024,9 @@ def build_judge(ollama_base: str):
         ContextRecall(llm=judge_llm),
         AnswerCorrectness(llm=judge_llm, embeddings=judge_emb),
     ]
-    run_config = RunConfig(max_workers=1, max_retries=10, max_wait=120, timeout=900)
+    run_config = RunConfig(
+        max_workers=max(1, RAGAS_MAX_WORKERS), max_retries=10, max_wait=120, timeout=900
+    )
     return metrics, run_config, judge_llm, judge_emb, raw_judge
 
 
