@@ -21,6 +21,9 @@ lda/outputs/papers_topics_v2.csv
 logs/
 *.log
 
+# GIS cache (downloaded gazetteer; rebuild with scripts/build_gazetteer.py)
+data/geo/cache/
+
 # Datos y entornos locales del despliegue (GBs, no versionados)
 ollama/
 huggingface/

@@ -9,9 +9,9 @@ using **Qwen3-14B Q6_K** (Ollama local) as judge.
 **Langfuse is NOT running** — do not start that stack. Prompts are frozen in
 `data/prompts.json` and loaded locally (`PROMPT_SOURCE=local`, the default).
 
-Canonical dataset: **`data/eval_questions.py`** — 32 questions (17 simple +
-15 complex). The old Langfuse dataset (`RAG-IDEArq-eval-v3-SIMPLE`, 30 q) is
-superseded.
+Canonical dataset: **`data/eval_questions.py`** — 34 questions (17 simple +
+17 complex; round 3 adds the Q33/Q34 radius questions). The old Langfuse
+dataset (`RAG-IDEArq-eval-v3-SIMPLE`, 30 q) is superseded.
 
 ## Quick start (cluster: CESGA Slurm)
 
@@ -113,7 +113,7 @@ total instead of the 486-combo full factorial. Details: `docs/eval-strategy.md`.
 | G | `{vector, hybrid_0.5} × {graph off, on}` — **context-only graph** | 4 |
 
 - **No `graph_only` strategy exists** — the graph only appends RDF docs to the
-  retrieval context (`data/biblio-graph/idearq-graph-instances-dedup-v2.nt`).
+  retrieval context (`data/biblio-graph/idearq-graph-instances-dedup-v3.nt`).
 - Smoke mode (`--smoke` / `SMOKE_ONLY=True`): 3 questions, minutes per phase.
 
 ## Slurm / CESGA rules (IMPORTANT)
