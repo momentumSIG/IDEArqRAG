@@ -21,6 +21,8 @@ import urllib.request
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
 
+from .gis.gazetteer import Gazetteer
+
 # ── Named constants (no bare magic numbers in the functions) ────────────────
 RRF_K = 60                      # reciprocal-rank-fusion constant
 VECTOR_LEG_WEIGHT = 3.0         # cross-lingual recall carries the most weight
@@ -115,6 +117,20 @@ MEASURE_RE = re.compile(r"\b(\d{2,4})\s*(km|kilometers|kilómetros|kilometres)\b
 FUNERARY_CUES = ("funerar", "funerari", "megalit", "dolmen", "sepulc", "tomb", "burial",
                  "nekropolis", "necropolis")
 MEGALITH_CUES = ("megalit", "dolmen", "sepulc", "tomb", "burial", "cairn", "cromlech")
+
+# Parche A (2026-10-16): the region vocabulary is province-level and its spellings do
+# not match the questions ("Islas Baleares" vs the corpus' "Illes Balears"), so the
+# literal substring rule never resolved it. Aliases are explicit pairs
+# (question form -> corpus form), folded, auditable; extend the tuple only with an
+# observed corpus value, never with a directional mapping.
+REGION_ALIASES = (
+    ("baleares", "balears"),   # "Islas Baleares" -> "Illes Balears" / "Balears"
+)
+# Directional/areal terms that name an area the corpus cannot map to a region value
+# ("zona sureste", "península central"). Only the superlative_date branch reads this;
+# the terms are never mapped to provinces.
+AREAL_CUES = ("sureste", "suroeste", "noreste", "noroeste", "levante", "meseta",
+              "norte", "sur", "oeste", "centro", "central", "peninsular")
 
 # Closed vocabulary per collection, cached: this Weaviate build exposes no GraphQL
 # groupBy, and a "NotNull" filter is rejected, so values are read and deduped here.
@@ -257,6 +273,65 @@ def _match_period(question: str, periods: List[str]) -> Optional[str]:
     return None
 
 
+def resolve_region(question: str, regions: List[str]) -> Optional[str]:
+    """Map the area named in the question to ONE region value of the corpus.
+
+    Deterministic, auditable rules, in this order:
+      1. the corpus value appears in the folded question ("Jaén", "Leon" -> "León");
+      2. an explicit alias pair (REGION_ALIASES) matches: the question writes "Islas
+         Baleares" while the corpus stores "Illes Balears" / "Balears";
+      3. token overlap for demonyms: a question token extends a region token
+         ("valenciana" -> "Valencia", "sorianos" -> "Soria").
+    Several values can match the same alias; the shortest value contained in ALL of
+    them wins, because the filter is ``region LIKE '*value*'`` and that choice covers
+    every spelling of the region. Returns None when nothing matches; directional
+    areas ("sureste") are NEVER mapped here - inventing geography is what the route
+    must not do (see the AREAL_CUES handling in plan_geo_query).
+    """
+    if not question or not regions:
+        return None
+    q = _fold(question)
+    q_tokens = set(re.findall(r"[a-z0-9]+", q))
+    matches: List[str] = []
+    for value in regions:
+        if not value:
+            continue
+        folded = _fold(value)
+        if folded and folded in q:
+            matches.append(value)
+            continue
+        if any(form in q and needle in folded for form, needle in REGION_ALIASES):
+            matches.append(value)
+            continue
+        for token in re.findall(r"[a-z0-9]+", folded):
+            if len(token) >= 4 and any(other != token and other.startswith(token)
+                                       for other in q_tokens):
+                matches.append(value)
+                break
+    if not matches:
+        return None
+    if len(matches) == 1:
+        return matches[0]
+    for candidate in sorted(matches, key=lambda v: (len(v), v)):
+        if all(candidate in other for other in matches):
+            return candidate
+    return sorted(matches)[0]
+
+
+def _area_note(plan: Dict[str, Any]) -> str:
+    """Model-facing note when the question names an area the corpus cannot map.
+
+    Parche A (T1.2): the route keeps the category filters and drops the geographic
+    one; this note is what stops the answer from presenting the records as regional.
+    """
+    area = plan.get("unresolved_area")
+    if not area:
+        return ""
+    return ("NOTE: the question names the area '%s', which is not a region value of "
+            "the corpus. No region filter was applied: the records below are NOT "
+            "limited to that area." % area)
+
+
 def plan_geo_query(question: str, collection: str,
                    warnings: Optional[List[str]] = None) -> Optional[Dict[str, Any]]:
     """-> query plan, or None when the question is not a filtered/aggregate one.
@@ -271,7 +346,7 @@ def plan_geo_query(question: str, collection: str,
     periods = _collection_values(collection, "periodo", warnings=warnings)
     regions = _collection_values(collection, "region", warnings=warnings)
     matched_period = _match_period(question, periods)
-    matched_region = next((r for r in regions if r and _fold(r) in q), None)
+    matched_region = resolve_region(question, regions)
     # abs(): BP dates are stored positive (1377) while the question may write -1377.
     dates_in_q = [abs(int(v)) for v in DATE_IN_TEXT.findall(question.replace(".", ""))]
     measure = MEASURE_RE.search(question)
@@ -282,6 +357,9 @@ def plan_geo_query(question: str, collection: str,
     by_date = any(c in q for c in CUE_OLDEST + CUE_NEWEST)
     is_funerary = any(c in q for c in FUNERARY_CUES)
     megalith = any(cue in q for cue in MEGALITH_CUES)
+    # Parche A (T1.2): a directional term naming an area the corpus cannot resolve
+    # ("zona sureste"). Read only by the superlative_date branch below.
+    area = next((c for c in AREAL_CUES if c in q), None)
 
     per_region = any(cue in q for cue in
                      ("para cada", "cada comunidad", "cada region", "cada provincia",
@@ -303,11 +381,21 @@ def plan_geo_query(question: str, collection: str,
         # oldest radiocarbon date of the islands" states a superlative over dates and
         # nothing else, so Q7 fell back to similarity search. A date superlative is
         # self-contained; the period, when present, only narrows it.
+        # Parche A (T1.2, 16-10-2026): an area the corpus cannot resolve ("península
+        # central") with no other filter left would return global records dressed as
+        # regional ones -> do not fire. With a category filter still standing
+        # (period/megalith/funerary) the route narrows something real, so it fires
+        # and the context carries the unresolved-area note (Q8).
+        if area and matched_region is None and not (matched_period or is_funerary or megalith):
+            return None
         direction = "desc" if any(c in q for c in CUE_OLDEST) else "asc"
-        return {"kind": "superlative_date", "order": f"bp_max:{direction}",
+        plan = {"kind": "superlative_date", "order": f"bp_max:{direction}",
                 "periodo": matched_period, "region": matched_region,
                 "typo_cue": is_funerary, "megalith": megalith,
                 "why": "superlative over dates"}
+        if area and matched_region is None:
+            plan["unresolved_area"] = area
+        return plan
     if by_space:
         # No region requirement either: the reference point can be a yacimiento named
         # in the question ("150 km from Casa Montero"), which retrieve_filtered
@@ -318,10 +406,12 @@ def plan_geo_query(question: str, collection: str,
                 "region": matched_region, "periodo": matched_period,
                 "radius_km": int(measure.group(1)) if measure else None,
                 "why": "superlative over distance"}
-    if matched_period and (is_funerary or "region" in q or "province" in q):
-        return {"kind": "group_by_region", "group_by": "region",
-                "periodo": matched_period, "funerary": is_funerary, "megalith": megalith,
-                "why": "aggregate the same category per region"}
+    # Do NOT group on the bare word "region": "a les diferents regions" asks
+    # for a cross-regional synthesis, not a per-region aggregate. Q18 used to
+    # hit the old (wrong) GeoJSON gold through this branch; with its corrected
+    # PDF gold, the branch buried 919 at #11 and hit@10 failed. Only an explicit
+    # distributive cue ("para cada", "cada comunidad", "each region", ...) is a
+    # group_by_region request; the branch above already handles that case.
     return None
 
 
@@ -423,6 +513,48 @@ def _use_city_coords() -> bool:
     return raw.strip().lower() not in ("0", "false", "no", "off")
 
 
+# Gazetteer-backed city resolution (Option 1). Off by default: the evaluated
+# route keeps using CITY_COORDS/the CSV until the comparison shows no regression.
+_GAZETTEER_CITIES_CACHE: Optional[List[Any]] = None
+_GAZETTEER_STOPWORDS = frozenset({
+    "costa", "sierra", "valle", "punta", "playa", "monte", "fuente",
+    "casa", "campo", "pueblo", "villa", "torre", "castillo", "puerto",
+    "rio", "lago", "isla", "barrio", "aldea", "cortijo",
+})
+
+
+def _use_gazetteer() -> bool:
+    raw = os.environ.get("GEO_USE_GAZETTEER")
+    if raw is None:
+        return False
+    return raw.strip().lower() not in ("0", "false", "no", "off")
+
+
+def _gazetteer_cities() -> List[Any]:
+    global _GAZETTEER_CITIES_CACHE
+    if _GAZETTEER_CITIES_CACHE is None:
+        _GAZETTEER_CITIES_CACHE = Gazetteer().city_names()
+    return _GAZETTEER_CITIES_CACHE
+
+
+def _gazetteer_city_in_question(question: str) -> Tuple[Optional[str], Optional[Tuple[float, float]]]:
+    """Find an administrative seat named in the question, from the gazetteer.
+
+    Only PPLA/PPLA2/PPLA3 seats with population >= 1,000 are considered, and
+    generic place words ("costa", "valle", ...) are skipped. That keeps "Ca Na
+    Costa" from resolving to a town called "Costa" and preserves the corpus
+    reference fallback for archaeological sites.
+    """
+    q = _fold(question)
+    for place in _gazetteer_cities():
+        name = _fold(place.name)
+        if len(name) < 3 or name in _GAZETTEER_STOPWORDS:
+            continue
+        if re.search(r"(?<!\w)%s(?!\w)" % re.escape(name), q):
+            return place.name, (place.lat, place.lon)
+    return None, None
+
+
 def _city_coords() -> Dict[str, Tuple[float, float]]:
     """Reference-city table: hardcoded CITY_COORDS, overridden by an optional CSV.
 
@@ -451,6 +583,13 @@ def _city_coords() -> Dict[str, Tuple[float, float]]:
 def _city_in_question(question: str, region: Optional[str]):
     if not _use_city_coords():
         return None, None
+    if _use_gazetteer():
+        try:
+            name, coords = _gazetteer_city_in_question(question)
+        except (FileNotFoundError, OSError):
+            name, coords = None, None
+        if coords is not None:
+            return name, coords
     q = _fold(question)
     for name, coords in _city_coords().items():
         if _fold(name) in q:
@@ -947,7 +1086,13 @@ def retrieve_filtered(question: str, collection: Optional[str] = None,
                       "similarity results are NOT substituted; answer only from what "
                       "the question itself states." % (len(rows), plan["kind"]))
 
+    # Parche A (T1.2, 16-10-2026): the question named an area that is not a corpus
+    # region. The note is part of the CONTEXT on purpose: the records look regional
+    # and, without the line, the answer would read them as regional too.
+    region_note = _area_note(plan)
     parts = []
+    if region_note:
+        parts.append(region_note)
     if empty_note:
         parts.append(empty_note)
     if structured_docs:
@@ -957,6 +1102,9 @@ def retrieve_filtered(question: str, collection: Optional[str] = None,
     context = "\n\n".join(parts)
     if empty_note:
         warnings.append("  filter route EMPTY: " + empty_note[:140])
+    if region_note:
+        warnings.append("  region not resolvable ('%s'): no region filter applied"
+                        % plan.get("unresolved_area"))
     if pdf_docs:
         warnings.append("  supporting PDFs: "
                         + str([d.metadata.get("filename") for d in pdf_docs]))

@@ -11,7 +11,9 @@ from __future__ import annotations
 
 import contextlib
 import os
+import sqlite3
 import sys
+import tempfile
 from collections import Counter
 
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -50,19 +52,80 @@ _REAL_REGIONS = [
 ]
 
 
+_VOCAB_OVERRIDE: dict = {}
+
+
 def _stub_collection_values(collection, prop, limit=geo_route.VOCAB_LIMIT, warnings=None):
     """Injected vocabulary: replaces the network read in plan_geo_query()."""
-    return {"periodo": list(_REAL_PERIODS), "region": list(_REAL_REGIONS)}.get(prop, [])
+    base = {"periodo": list(_REAL_PERIODS), "region": list(_REAL_REGIONS)}
+    return list(_VOCAB_OVERRIDE.get(prop) or base.get(prop, []))
 
 
 @contextlib.contextmanager
-def _injected_vocabulary():
+def _injected_vocabulary(periods=None, regions=None):
+    """Inject the vocabularies; ``periods``/``regions`` override the default subset."""
     original = geo_route._collection_values
     geo_route._collection_values = _stub_collection_values
+    _VOCAB_OVERRIDE.clear()
+    if periods is not None:
+        _VOCAB_OVERRIDE["periodo"] = list(periods)
+    if regions is not None:
+        _VOCAB_OVERRIDE["region"] = list(regions)
     try:
         yield
     finally:
         geo_route._collection_values = original
+        _VOCAB_OVERRIDE.clear()
+
+
+_GAZETTEER_SCHEMA = (
+    "CREATE TABLE places ("
+    "id INTEGER PRIMARY KEY, name TEXT, ascii TEXT, alts TEXT, "
+    "lat REAL, lon REAL, fclass TEXT, fcode TEXT, admin1 TEXT, "
+    "population INTEGER, norm_name TEXT, norm_ascii TEXT)"
+)
+
+
+def _make_gazetteer_db(path: str) -> None:
+    """Minimal IGN-shaped DB for the gazetteer integration tests."""
+    con = sqlite3.connect(path)
+    con.execute(_GAZETTEER_SCHEMA)
+    rows = [
+        (1, "Jaén", "Jaen", "", 37.7645763, -3.790869297, "P", "PPLA", "Jaén", 107056, "jaen", "jaen"),
+        (2, "Jaén", "Jaen", "", 37.7645763, -3.790869297, "A", "ADM3", "Jaén", 0, "jaen", "jaen"),
+        (3, "Úbeda", "Ubeda", "", 38.013, -3.370, "P", "PPLA3", "Jaén", 34000, "ubeda", "ubeda"),
+        (4, "Costa", "Costa", "", 43.0, -8.0, "P", "PPLA3", "A Coruña", 1500, "costa", "costa"),
+        (5, "Santa Cruz de Tenerife", "Santa Cruz de Tenerife", "", 28.46, -16.25,
+         "P", "PPLA", "Santa Cruz de Tenerife", 200000,
+         "santa cruz de tenerife", "santa cruz de tenerife"),
+        (6, "Santa Cruz", "Santa Cruz", "", 28.0, -16.0, "P", "PPLA3",
+         "Santa Cruz de Tenerife", 10000, "santa cruz", "santa cruz"),
+    ]
+    con.executemany("INSERT INTO places VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", rows)
+    con.commit()
+    con.close()
+
+
+@contextlib.contextmanager
+def _injected_gazetteer():
+    """Point geo_route at a temporary gazetteer DB; restore the env afterwards."""
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, "gazetteer.db")
+        _make_gazetteer_db(path)
+        saved = {k: os.environ.get(k) for k in ("GEO_USE_GAZETTEER", "GEO_GAZETTEER_DB")}
+        os.environ["GEO_USE_GAZETTEER"] = "1"
+        os.environ["GEO_GAZETTEER_DB"] = path
+        cached = geo_route._GAZETTEER_CITIES_CACHE
+        geo_route._GAZETTEER_CITIES_CACHE = None
+        try:
+            yield path
+        finally:
+            geo_route._GAZETTEER_CITIES_CACHE = cached
+            for key, value in saved.items():
+                if value is None:
+                    os.environ.pop(key, None)
+                else:
+                    os.environ[key] = value
 
 
 # The eight evaluation questions of this project, with their real texts, and the
@@ -93,7 +156,7 @@ _EVAL_QUESTIONS = [
     ("catalan_mesolithic",
      "Quines són les cronologies de les manifestacions funeràries del Mesolític a les "
      "diferents regions peninsulars?",
-     "group_by_region"),
+     None),
     ("paleo_per_comunidad",
      "Dataciones más antiguas (i.e, más altas) de yacimientos paleolíticos para cada "
      "comunidad autónoma.",
@@ -322,6 +385,75 @@ def test_city_coords_table_can_be_disabled():
     assert coords is not None, "the table must work again once the flag is gone"
 
 
+def test_gazetteer_resolves_jaen_city_not_province():
+    question = ("Which Chalcolithic site is the furthest from the city of Jaén, "
+                "in the province of Jaén?")
+    with _injected_gazetteer():
+        name, coords = geo_route._city_in_question(question, "Jaén")
+    assert name == "Jaén"
+    assert abs(coords[0] - 37.7645763) < 1e-6
+    assert abs(coords[1] - -3.790869297) < 1e-6
+
+
+def test_gazetteer_skips_generic_place_words():
+    question = "Yacimientos en un radio de 20 km del yacimiento de Ca Na Costa."
+    with _injected_gazetteer():
+        assert geo_route._city_in_question(question, None) == (None, None)
+
+
+def test_gazetteer_prefers_the_longest_city_name():
+    with _injected_gazetteer():
+        name, _ = geo_route._city_in_question(
+            "Distancia desde Santa Cruz de Tenerife.", None)
+    assert name == "Santa Cruz de Tenerife"
+
+
+def test_gazetteer_respects_the_city_coords_ablation():
+    question = ("Which Chalcolithic site is the furthest from the city of Jaén, "
+                "in the province of Jaén?")
+    with _injected_gazetteer():
+        os.environ["GEO_USE_CITY_COORDS"] = "0"
+        try:
+            assert geo_route._city_in_question(question, "Jaén") == (None, None)
+        finally:
+            os.environ.pop("GEO_USE_CITY_COORDS", None)
+
+
+def test_q1_ranking_with_gazetteer_keeps_eras_first():
+    question = ("Which Chalcolithic site is the furthest from the city of Jaén, "
+                "in the province of Jaén?")
+    rows = [
+        {"_additional": {"id": "eras"}, "content": "Eras", "filename": "c14_v2.geojson",
+         "yacimiento_id": 10013, "yacimiento_nombre": "Eras del Alcázar",
+         "lat": 38.010115, "lon": -3.364525, "bp_max": 4000.0},
+        {"_additional": {"id": "albalate"}, "content": "Albalate", "filename": "c14_v2.geojson",
+         "yacimiento_id": 1, "yacimiento_nombre": "Albalate",
+         "lat": 37.86920, "lon": -4.21654, "bp_max": 4080.0},
+        {"_additional": {"id": "marroquies"}, "content": "Marroquíes", "filename": "c14_v2.geojson",
+         "yacimiento_id": 2, "yacimiento_nombre": "Marroquíes Bajos",
+         "lat": 37.78275, "lon": -3.78359, "bp_max": 5135.0},
+    ]
+    original_graphql = geo_route._graphql
+    original_prop = geo_route._collection_has_property
+    original_embedding = geo_route.embedding
+    geo_route._graphql = lambda query, timeout=None: [] if (
+        "nearVector" in query or "bm25" in query) else rows
+    geo_route._collection_has_property = lambda *a, **k: False
+    geo_route.embedding = None
+    try:
+        with _injected_gazetteer(), _injected_vocabulary():
+            result = geo_route.retrieve_filtered(question, collection="Stub_Collection")
+    finally:
+        geo_route._graphql = original_graphql
+        geo_route._collection_has_property = original_prop
+        geo_route.embedding = original_embedding
+    assert result is not None
+    assert result.plan["city"] == "Jaén"
+    names = [d.metadata.get("yacimiento_nombre") for d in result.structured_docs]
+    assert names == ["Eras del Alcázar", "Albalate", "Marroquíes Bajos"], names
+    assert abs(result.structured_docs[0].metadata["_distance_km"] - 46.32) < 0.05
+
+
 def test_superlative_space_without_the_table_warns_and_orders_deterministically():
     question = "Which Chalcolithic site is the furthest from the city of Jaén, in the province of Jaén?"
     rows = [
@@ -501,6 +633,71 @@ def test_cap_per_file_never_drops_a_files_first_occurrence():
 def test_cap_per_file_docs_without_filename_are_not_collapsed():
     docs = [Document("x", metadata={}), Document("y", metadata={})]
     assert len(geo_route.cap_per_file(docs)) == 2
+
+
+# ── Parche A (T1.1/T1.2, 16-10-2026): resolver de regiones + área no resoluble ──
+
+def test_resolve_region_matches_baleares_alias():
+    # The question writes «Islas Baleares»; the corpus stores «Illes Balears» (the
+    # audited value of the Q7 gold) and, when several spellings exist, the shortest
+    # value contained in every match wins so LIKE '*Balears*' hits all of them.
+    q = "Yacimiento con la datación radiocarbónica más antigua de las Islas Baleares."
+    assert geo_route.resolve_region(q, ["Illes Balears"]) == "Illes Balears"
+    assert geo_route.resolve_region(q, ["Balears", "Illes Balears"]) == "Balears"
+
+
+def test_resolve_region_folds_accents_and_demonyms():
+    assert geo_route.resolve_region("...en la provincia de Leon.", ["León"]) == "León"
+    assert geo_route.resolve_region("...Comunidad Valenciana 33.900...", ["Valencia"]) == "Valencia"
+    assert geo_route.resolve_region("...yacimientos sorianos.", ["Soria"]) == "Soria"
+
+
+def test_resolve_region_never_invents_directional_areas():
+    sureste = "...en la zona Sureste de la Península Ibérica."
+    assert geo_route.resolve_region(sureste, ["Jaén", "Madrid"]) is None
+    assert geo_route.resolve_region("...na península central?", ["Jaén"]) is None
+    assert geo_route.resolve_region("...Islas Baleares...", ["Jaén"]) is None
+
+
+def test_plan_geo_query_q8_keeps_megalith_and_carries_area_note():
+    q = ("Dataciones más antiguas para el megalitismo en la zona Sureste de la "
+         "Península Ibérica.")
+    with _injected_vocabulary():
+        plan = geo_route.plan_geo_query(q, "IdearqGTE_800_50_v2")
+    assert plan is not None and plan["kind"] == "superlative_date"
+    assert plan["region"] is None and plan["megalith"] is True
+    assert plan["unresolved_area"] == "sureste"
+
+
+def test_plan_geo_query_q14_area_without_scope_does_not_fire():
+    q = "Quais são as datas mais antigas da extração de sílex na península central?"
+    with _injected_vocabulary():
+        assert geo_route.plan_geo_query(q, "IdearqGTE_800_50_v2") is None
+
+
+def test_plan_geo_query_global_scope_gets_no_area_note():
+    # «Península Ibérica» is the whole scope of the question, not an unresolved area.
+    q = ("¿Cuál es la fecha más antigua para un yacimiento funerario megalítico en la "
+         "Península Ibérica?")
+    with _injected_vocabulary():
+        plan = geo_route.plan_geo_query(q, "IdearqGTE_800_50_v2")
+    assert plan is not None and plan["kind"] == "superlative_date"
+    assert "unresolved_area" not in plan
+
+
+def test_plan_geo_query_q7_resolves_baleares_region():
+    q = "Yacimiento con la datación radiocarbónica más antigua de las Islas Baleares."
+    with _injected_vocabulary(regions=list(_REAL_REGIONS) + ["Illes Balears"]):
+        plan = geo_route.plan_geo_query(q, "IdearqGTE_800_50_v2")
+    assert plan is not None and plan["kind"] == "superlative_date"
+    assert plan["region"] == "Illes Balears"
+    assert "unresolved_area" not in plan
+
+
+def test_area_note_says_what_was_and_was_not_applied():
+    assert geo_route._area_note({}) == ""
+    note = geo_route._area_note({"unresolved_area": "sureste"})
+    assert "'sureste'" in note and "NOT" in note and "region filter" in note
 
 
 def _run_all() -> int:

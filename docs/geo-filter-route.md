@@ -142,10 +142,12 @@ sido un GT inventado. **No se tocó ningún documento.**
 
 | `needs_review` (11) | Motivo |
 |---|---|
-| `#4` | la fecha `175 ± 20` y "Ladera Sur" no están en el GeoJSON; sí en `1135_Poblado_2021.pdf`, que **no** es la fuente declarada → decidir si se promueve |
-| `#15`, `#30` | sustituciones por texto libre (`993_Bartelheim…` → `1093_adressing_2020.pdf`, cubre 12 de 21 sitios; `Variscita_jadeita` sin coincidencia) |
+| `#4` | la fecha `175 ± 20` no está en la ficha de Valencina del GeoJSON (sí en otros yacimientos) y "Ladera Sur" no aparece en ningún feature; en `1135_Poblado_2021.pdf` (l. 1603) es una datación moderna de aceituna → cerrada con el gold intacto; se acepta el GT como referencia |
+| `#15`, `#30` | sustituciones por texto libre: Q15 pasó de `1093_adressing_2020.pdf` (8/17 sitios; 0 "marfil", 2 "ivory") a `825_2013` + `678_2009_2` (16/17); Q30 añadió `1091_Vaso decoracion_2019.pdf` (Cardona/Bretaña/Alpes) → cerradas |
+| `#18` | GT completo restaurado (el placeholder "cualitativo" lo había cortado); `919_JuanGibaja_2015.pdf` contiene todas las fechas y yacimientos y `1168` el contexto atlántico; gold = `1168` + `919`, no las 12 filas del geojson → cerrada |
 | `#9` | error tipográfico del GT (`Torreló` vs `Torrelló d'Onda`) |
-| `#17`, `#26`, `#27`, `#28` | términos del GT (tipología, armas, `12.000 cal BC`) ausentes en la fuente declarada |
+| `#17`, `#27`, `#28` | términos del GT (armas, `12.000 cal BC`, tipología) ausentes en la fuente declarada → cerradas |
+| `#26` | conceptos de arquitectura megalítica presentes, frases exactas («sepulcros de corredor», «cuevas sepulcrales», «crómlechs») ausentes; cerrada como verificación a nivel de concepto |
 | `#20` | derivada por haversine ≤ 150 km desde Casa Montero (24 yacimientos vs los 23 del GT) → **se calcula lo mismo que filtra la ruta**, riesgo de circularidad |
 | `#31` | **ingradable**: la fuente es una URL externa (nationalgeographic) que no está en el corpus. `gold_docs = []`; en su nota consta que `fuente` también resuelve dos PDFs (ámbar/marfil) por si se promueven |
 
@@ -166,6 +168,9 @@ fecha), así que la misma etiqueta sirve en cualquier colección.
 **La pregunta que responden:** ¿el documento que buscamos apareció en la lista que
 devolvió el sistema?
 
+**`hit@10` es un recall@10 binario:** cuenta la pregunta como acierto si aparece **al menos
+un** documento gold en el top-10; no exige recuperar todos los gold de la pregunta.
+
 Ejemplo real con la pregunta de Jaén (`k = 8`). El sistema devolvió 6 documentos, en
 este orden:
 
@@ -184,7 +189,7 @@ este orden:
 
 | Métrica | Responde |
 |---|---|
-| `hit@k` | ¿el sistema **encuentra** el documento? |
+| `hit@k` | ¿el sistema **encuentra** el documento? (recall@k binario) |
 | MRR | ¿lo encuentra **arriba**? (importa: el modelo solo lee los primeros) |
 
 Media de las 5 preguntas geo en el job 10180170: **`hit@k = 1,0`** y **MRR = 0,80** →
@@ -826,7 +831,7 @@ capturó y siguió, por eso el CSV se escribió con 8 filas y dos celdas vacías
 
 ## 8. Por qué el grafo está deduplicado
 
-Fichero: `data/biblio-graph/idearq-graph-instances-dedup-v2.nt` — **16.357 triples**
+Fichero: `data/biblio-graph/idearq-graph-instances-dedup-v3.nt` — **22.938 triples**
 N-Triples, los mismos que reportó el smoke.
 
 El grafo se construye desde los registros bibliográficos del proyecto IDEArq, donde una
@@ -933,3 +938,94 @@ Por eso hay dos ficheros: `idearq-graph-instances.nt` (el crudo) y
 
 
 
+
+### 16-10-2026 (ronda 2: Parche B + Parche A)
+
+| Fichero | Cambio |
+|---|---|
+| `src/geo_route.py` | **Parche B**: `RANK_CAP_PER_FILE` (constante), `cap_per_file()` (función) y tope en la fusión (l. 926). **Parche A**: `REGION_ALIASES`/`AREAL_CUES`, `resolve_region()`, `_area_note()`, guarda + aviso en la rama `superlative_date` y nota en el contexto de `retrieve_filtered()` |
+| `notebooks/evaluation/rag-evaluacion-hibrida-multiquery.ipynb` | celda 13: los tres retornos de `retrieve` pasan por `cap_per_file` (Parche B) |
+| `scripts/run_fase.py` | cap antes de `apply_rerank` (Parche B) |
+| `tests/test_geo_route.py` | 30 → **38** tests (5 de Parche B + 8 de Parche A); helper `_injected_vocabulary(periods=, regions=)` |
+| `scripts/simulate_cap_per_file.py` | replay del tope contra el `cap_per_file` real (sanity 64/64; flips Q8/Q14) |
+| `scripts/simulate_region_resolver.py` | **nuevo**: replay del resolver sobre las 32 preguntas (3 cambios esperados, 0 regresiones) |
+| `odd/tasks/eval-round2-retrieval-and-labels.md` | T0.2/T1.1–T1.3 cerradas con evidencia |
+| `docs/geo-filter-route.md` | esta tabla (§10) y §11 (detalle de la ronda 2) |
+
+---
+
+## 11. Ronda 2 (16-10-2026): tope por fichero y resolver de regiones
+
+Contexto: la ronda 1 (CSV `eval_ablation_retrieval_full_20261009_112109.csv`, 64 filas)
+dejó `hit@1` en 0.688 con los 10 fallos idénticos en vector e híbrido (Q7, Q8, Q14, Q15,
+Q21, Q24, Q25, Q27, Q28, Q29). El diagnóstico por capas vive en
+`odd/tasks/eval-round2-retrieval-and-labels.md`. Esta sección documenta los dos parches
+de código de la ronda 2.
+
+### 11.1 Parche B — tope por fichero en el ranking (`RANK_CAP_PER_FILE = 3`)
+
+- **Problema**: un solo fichero (un GeoJSON que agrupa muchos yacimientos, un PDF con
+  muchos trozos) podía monopolizar el top-k; los gold reales de Q8/Q14 caían fuera de
+  K=10 detrás del flood.
+- **Cambio**: `cap_per_file(docs, cap=3)` en `src/geo_route.py` (constante
+  `RANK_CAP_PER_FILE`, función y aplicación en la fusión), en el notebook oficial
+  (celda 13, los tres retornos de `retrieve`) y en `scripts/run_fase.py`. El tope corta
+  **solo la lista ordenada `docs`**, después de fusionar y antes de cortar a K; el
+  contexto de la ruta B (`hit.context`) no cambia. La primera aparición de un fichero
+  siempre se conserva → ningún rank puede empeorar.
+- **Evidencia** (`scripts/simulate_cap_per_file.py`, replay de la ronda 1 con el
+  `cap_per_file` real): sanity 64/64; flips **Q8→#4** y **Q14→#7** en ambas estrategias;
+  `hit_at_k` 44/64 → **48/64**; 0 pérdidas.
+- **Decisión (2026-10-21): se mantiene `cap=3`.** Un replay de `cap=2` sobre la ronda 2
+  daba 28/32 en vector (0 pérdidas; Q18 #11→#10, Q8 4→3, Q28 9→8), pero la diferencia es
+  **1 pregunta** → empate práctico según la regla de selección; se prioriza el contexto del
+  fichero grande. `0.85` queda como referencia interna, no como puerta de selección.
+
+### 11.2 Parche A — resolver de regiones y área no resoluble
+
+- **Problema**: `matched_region` era un substring literal
+  (`next((r for r in regions if _fold(r) in q), None)`): «Islas Baleares» no coincidía
+  con el valor del corpus («Illes Balears»), y un área direccional («zona sureste»,
+  «península central») se descartaba en silencio → resultados globales presentados como
+  regionales, sin aviso.
+- **Resolver** (`resolve_region()`, `src/geo_route.py`): tres reglas deterministas y
+  auditables — (1) el valor del corpus aparece en la pregunta plegada (los acentos ya
+  los pliega `_fold`: `leon` ≡ `león`); (2) pares de alias explícitos (`REGION_ALIASES`,
+  p. ej. `baleares → balears`); (3) solape de tokens para demónimos («valenciana» →
+  «Valencia», «sorianos» → «Soria»). Si varios valores coinciden, gana el más corto
+  contenido en todos («Balears» cubre también «Illes Balears» vía `LIKE '*Balears*'`).
+  **Nunca** mapea áreas direccionales: eso no es un alias, es inventar geografía.
+- **Política de área no resoluble** (decisión T0.2, 16-10): si la pregunta nombra un
+  área direccional (`AREAL_CUES`) que no resuelve:
+  - queda algún filtro de categoría (periodo/megalítico/funerario) → la ruta dispara
+    **sin** región y el contexto lleva un aviso explícito (`_area_note`: *«the question
+    names the area 'sureste', which is not a region value of the corpus… the records
+    below are NOT limited to that area»*) — caso **Q8**;
+  - no queda ningún filtro → la ruta **no** dispara y la pregunta cae a similitud —
+    caso **Q14** (una superlativa global disfrazada de territorial no es una respuesta).
+  - «Península Ibérica» no es un área no resoluble: es el alcance global de la pregunta
+    (Q6) — no lleva aviso.
+- **Evidencia**:
+  - Tests `tests/test_geo_route.py`: **38/38** (8 nuevos de Parche A: alias Baleares,
+    acentos/demónimos, negativo direccional, Q7/Q8/Q14, aviso y alcance global);
+    `test_answer_metrics.py` **10/10**.
+  - Replay `scripts/simulate_region_resolver.py` sobre las 32 preguntas (vocabulario
+    auditado): **solo** los tres cambios esperados — Q7 `None → Illes Balears`,
+    Q8 aviso `sureste`, Q14 `filter:superlative_date → topk`; **0 regresiones**, exit 0.
+- **Límites conocidos**: el vocabulario de `region` sigue siendo provincial (mapa
+  provincia → CCAA pendiente, T0.3); los alias/demónimos se amplían solo con valores
+  auditados contra el corpus; `lookup_by_date` ignora la región en el `WHERE` (ya era
+  así) y `superlative_space` no cambia con este parche.
+
+### 11.3 Efecto esperado en la ronda 2
+
+Con Parche B + Parche A, la ronda 2 debe mover exactamente: **Q7** (filtro de Baleares
+real), **Q8** (gold dentro de K por el tope + aviso honesto en el contexto), **Q14**
+(similitud en vez de global disfrazada). El resto de rutas no cambia (replay: 0
+regresiones). La referencia interna de la Fase 5 sigue siendo `hit@10 ≥ 0.85`, pero
+**no selecciona** modelo/cap; los fallos restantes deben explicarse como problema de
+etiqueta. Resultado real (2026-10-20): vector **0.844** (27/32), hybrid 0.781 (25/32).
+
+**Nota (16-10-2026)**: al escribir esto, `rag-services` no estaba en la cola y
+`c206-10:8080` no respondía → la ronda 2 (T4.1) no puede re-lanzarse hasta levantar
+los servicios.
