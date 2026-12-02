@@ -23,11 +23,15 @@ repo at `$HOME/idearq-rag`, venv at `$HOME/envs/idearq-rag`, services under
 # 0. Environment (single tree under $HOME)
 source /lustre/home/cchs/eaguayo/envs/idearq-rag/bin/activate
 
-# 1. Persistent services (Weaviate :8080 + Ollama :11434) — ONE job each
+# 1. Persistent services (Weaviate :8090 + Ollama :11434) — ONE job each
 sbatch deploy/slurm/rag-services-cpu.sbatch   # Weaviate, apptainer, -p generic
 sbatch deploy/slurm/rag-ollama.sbatch         # Ollama, -p gpu
 #    → state file: $HOME/services/config/services.env (node, URLs, PIDs). Verify:
 #    curl -s $(grep WEAVIATE_URL $HOME/services/config/services.env | cut -d'"' -f2)/v1/.well-known/ready
+#    → Weaviate listens on **8090** on DRAGO: port 8080 is already bound on every
+#      node by a node-level agent that answers plain Go 404s, so 8080 cannot be used.
+#    → each starter keeps its own file (`weaviate.env`, `ollama.env`) and merges
+#      its keys into `services.env`, which is the file every repo script sources.
 #    → logs: $HOME/services/logs/{weaviate.log,ollama.log}
 #    → both starters refuse to launch when the node recorded in their .env
 #      still answers, so a second instance on the same vectordb is blocked.
@@ -182,10 +186,12 @@ keep persistence work out of `vectordb/` while Weaviate is up, and that is all.
    fallback; Qwen3-4B can loop with long context — keep 10 docs.
 7. **Chunking 800/50** — changing it requires a new collection
    (`src/config.py`); collections use the `_v2` suffix.
-8. **Do NOT delete Weaviate collections** (7 expected: MiniLM/GTE/E5 `_v2`
-   plus `BgeE5`, `BgeE5Chunk1000Sim05`, `IdearqLinq`, `IdearqQwen3`). The
-   DRAGO `vectordb/` currently holds 6 of them — `IdearqQwen3` is absent;
-   verify with `/v1/schema` before assuming a collection exists.
+8. **Do NOT delete Weaviate collections** — all 7 were verified live on
+   2026-12-02 through `/v1/schema`: `IdearqMiniLM_800_50_v2`,
+   `IdearqGTE_800_50_v2`, `Idearqe5largeinstruct_800_50_v2`, `BgeE5`,
+   `BgeE5Chunk1000Sim05`, `IdearqLinq`, `IdearqQwen3`. `vectordb/` is a
+   complete copy, so moving nodes needs **no reindex**; check the schema
+   rather than the directory listing, which does not show every class.
 9. **All notebooks preserved** — do not delete any without confirmation.
 10. **morph-kgc downgrades rdflib** 7.6.0 → 7.2.1 (compatible; `rdflib>=7`
     is declared in `requirements.txt` and installed in the venv).
@@ -200,6 +206,10 @@ keep persistence work out of `vectordb/` while Weaviate is up, and that is all.
     from the kernel cwd, and both the notebook and `src/` live in
     `$HOME/idearq-rag`, so the NLSAS "stale copy without `src`" failure cannot
     happen here. `scripts/smoke-notebook.sbatch` points at that notebook.
+16. **Port 8080 is unusable on DRAGO** — a node-level agent holds it on every
+    node (it answers `404 page not found`), so Weaviate binds 8090 instead and
+    records `WEAVIATE_PORT` in `services.env`. Consumers must read
+    `WEAVIATE_URL` from that file, never build `host:8080` by hand.
 
 ## SDD (Spec-Driven Development)
 Gentle AI SDD is available for this project. Artifact store: **openspec**
