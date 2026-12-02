@@ -6,7 +6,7 @@
 
 Prints three blocks, in the order the pipeline can break:
 
-    1. retrieval  -> hit@k / MRR, split by strategy and by route
+    1. retrieval  -> hit@1 / hit@10 (binary recall@10) / MRR, split by strategy and by route
     2. answer     -> answer_pattern_ok / answer_gt_number_ratio on the questions
                      whose gold document WAS retrieved (so a bad answer there is
                      the LLM's fault, not the retriever's)
@@ -55,18 +55,22 @@ def mean(values: list[float]) -> float:
 
 
 def block_retrieval(rows: list[dict]) -> None:
+    # hit_at_k is computed with K=10 (notebook cell 26); it is binary recall@10:
+    # 1 if at least one gold doc is in the top-10, 0 otherwise.
+    # hit@1 is reciprocal_rank == 1.0.
     print("\n== 1. RETRIEVAL (hit@k / MRR) ==")
-    print(f"{'strategy':<14}{'rows':>6}{'labelled':>9}{'hit@1':>8}{'MRR':>8}")
+    print(f"{'strategy':<14}{'rows':>6}{'labelled':>9}{'hit@1':>7}{'hit@10':>8}{'MRR':>8}")
     for strategy in sorted({r["strategy"] for r in rows}):
         group = [r for r in rows if r["strategy"] == strategy]
         labelled = [r for r in group if r.get("labelled", "").lower() == "true"]
         scored = labelled or group
         hits = [num(r.get("hit_at_k")) for r in scored]
         rrs = [num(r.get("reciprocal_rank")) for r in scored]
+        h1 = mean([1.0 if rr == 1.0 else 0.0 for rr in rrs])
         print(f"{strategy:<14}{len(group):>6}{len(labelled):>9}"
-              f"{mean(hits):>8.3f}{mean(rrs):>8.3f}")
+              f"{h1:>7.3f}{mean(hits):>8.3f}{mean(rrs):>8.3f}")
 
-    print(f"\n{'route':<28}{'rows':>6}{'hit@1':>8}{'MRR':>8}   examples")
+    print(f"\n{'route':<28}{'rows':>6}{'hit@1':>7}{'hit@10':>8}{'MRR':>8}   examples")
     by_route: dict[str, list[dict]] = defaultdict(list)
     for row in rows:
         if row.get("labelled", "").lower() == "true":
@@ -74,10 +78,11 @@ def block_retrieval(rows: list[dict]) -> None:
     for route, group in sorted(by_route.items(), key=lambda kv: -len(kv[1])):
         hits = [num(r.get("hit_at_k")) for r in group]
         rrs = [num(r.get("reciprocal_rank")) for r in group]
+        h1 = mean([1.0 if rr == 1.0 else 0.0 for rr in rrs])
         example = next(
             (str(r["qid"]) for r in group if num(r.get("hit_at_k")) < 1.0),
             "todas aciertan")
-        print(f"{route:<28}{len(group):>6}{mean(hits):>8.3f}{mean(rrs):>8.3f}   {example}")
+        print(f"{route:<28}{len(group):>6}{h1:>7.3f}{mean(hits):>8.3f}{mean(rrs):>8.3f}   {example}")
 
 
 def block_answer(rows: list[dict]) -> None:
