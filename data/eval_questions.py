@@ -1,10 +1,10 @@
-"""RAG-IDEArq-eval-v4 — 32 preguntas canónicas (17 simples + 15 complejas).
+"""RAG-IDEArq-eval-v4 — 34 preguntas canónicas (17 simples + 17 complejas).
 
-Dataset a 27/07/26
+Dataset a 22/10/26 (ronda 3: se añaden Q33 y Q34, preguntas de radio).
 
 Distribución real por idioma:
   Simples   (17): ES 8, EN 5, PT 2, CA 1, FR 1
-  Complejas (15): ES 10, EN 1, PT 2, CA 1, FR 1
+  Complejas (17): ES 12, EN 1, PT 2, CA 1, FR 1
 
 Cada item: (id, pregunta, ground_truth, fuente, tipo, idioma, n_articulos)
 """
@@ -360,6 +360,34 @@ EVAL_ITEMS = [
      "Metodológicamente, estos estudios combinan el análisis tafonómico con la cuantificación de los conjuntos óseos, mediante indicadores como el Número de Restos (NR), el Número Mínimo de Elementos (NME) y el Número Mínimo de Individuos (NMI), así como índices de conservación como la Tasa de Fragmentación (TF) y el Índice de Representación Anatómica (IRA). Además, integran el análisis espacial de los restos, la información estratigráfica y las dataciones radiocarbónicas mediante modelos estadísticos bayesianos, junto con el remontaje de piezas cerámicas y líticas para identificar desplazamientos entre niveles y reconocer procesos de formación del depósito. Este enfoque multidisciplinar permite diferenciar las prácticas funerarias originales de las alteraciones producidas por agentes biológicos, físicos y antrópicos, mejorando la interpretación de los contextos funerarios prehistóricos.",
      "1008_TafonomiaMarcoMetodologico_2017.pdf; 1061_Taphonomic_2018.pdf; 1124_The human remains_2020.pdf; 1035_Chronological reassessment_2018.pdf", "compleja", "es", 4),
 ]
+
+# ── Ronda 3: preguntas de radio (Q33, Q34) ──────────────────────────────────
+# Se añaden en bloque para no reescribir el literal histórico de 32 preguntas.
+EVAL_ITEMS.extend([
+    (32,
+     "Yacimientos en un radio de 30 km de la capital de Jaén.",
+     "Los yacimientos en un radio de 30 km de la capital de Jaén son los siguientes:\n"
+     "- Marroquíes Bajos, en Jaén (Jaén, ES). Coordenadas: longitud -3.783589, latitud 37.782748.\n"
+     "- Cerro de la Horca, en La Guardia de Jaén (Jaén, ES). Coordenadas: longitud -3.726723, latitud 37.774099.\n"
+     "- La Plaza de Armas (Puente Tablas), en Jaén (Jaén, ES). Coordenadas: longitud -3.749796, latitud 37.810007.\n"
+     "- Grañena Baja, en Jaén (Jaén, ES). Coordenadas: longitud -3.773173, latitud 37.872946.\n"
+     "- Polideportivo de Martos, en Martos (Jaén, ES). Coordenadas: longitud -3.975795, latitud 37.718222.\n"
+     "- Venta del Rapa, en Mancha Real (Jaén, ES). Coordenadas: longitud -3.602263, latitud 37.828880.\n"
+     "- Venta del Llano, en Mengíbar (Jaén, ES). Coordenadas: longitud -3.785212, latitud 37.935957.\n"
+     "- Cortijo de la Torre, en Arjona (Jaén, ES). Coordenadas: longitud -4.012287, latitud 37.898171.\n"
+     "- Cortijo del Puerto, en Castillo de Locubín (Jaén, ES). Coordenadas: longitud -3.894432, latitud 37.556631.\n"
+     "- Cerro de los Vientos, en Baeza (Jaén, ES). Coordenadas: longitud -3.546180, latitud 37.928296.",
+     "varias entradas del geojson", "compleja", "es", 1),
+
+    (33,
+     "Yacimientos en un radio de 20 km del yacimiento de Ca Na Costa.",
+     "Los yacimientos en un radio de 20 km del yacimiento de Ca Na Costa son los siguientes:\n"
+     "- Ca Na Costa, en Formentera (Illes Balears, ES). Coordenadas: longitud 1.451266, latitud 38.727922.\n"
+     "- Cap de Barbaria II, en Formentera (Illes Balears, ES). Coordenadas: longitud 1.400970, latitud 38.657782.\n"
+     "- Sa Cala, en Formentera (Illes Balears, ES). Coordenadas: longitud 1.552200, latitud 38.688005.\n"
+     "- Can Sergent I, en Sant Josep de Sa Talaia (Illes Balears, ES). Coordenadas: longitud 1.345297, latitud 38.876014.",
+     "varias entradas del geojson", "compleja", "es", 1),
+])
 
 
 def get_eval_items():

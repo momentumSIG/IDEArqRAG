@@ -4,8 +4,8 @@ For each question, the document(s) a correct system must have in context. Keys a
 collection-independent on purpose (filename + yacimiento_id + name + date) so the same
 label works on any collection.
 
-GOLD_LABELS keys are 1-based question numbers (1..32, matching EVAL_ITEMS rows + 1) and
-all 32 questions now have an entry. 31 of them are gradable; question 31 is not (see below).
+GOLD_LABELS keys are 1-based question numbers (1..34, matching EVAL_ITEMS rows + 1) and
+all 34 questions now have an entry. 33 of them are gradable; question 31 is not (see below).
 
 Label fields
     answer / answer_bp / question / source   ground truth, its BP value, the question text and
@@ -30,6 +30,10 @@ How the labels were built
   * question 7 (2026-10-02): exact GT date 80000 BP -> Cova de Moleta.
   * question 20 (2026-10-02): haversine <= 150 km from Casa Montero + Neolithic tipologia ->
     24 yacimientos; deterministic, but it approximates what the filter route computes -> needs_review.
+  * questions 33 and 34 (2026-10-22): haversine <= radius from the reference point, computed
+    directly from data/ingesta/geojson/c14_v2.geojson, never through the route. Q33 uses the
+    10 sites within 30 km of Jaén capital (GEO_USE_CITY_COORDS=1). Q34 uses the 4 sites within
+    20 km of Ca Na Costa. Both sets were confirmed by retrieve_filtered on 2026-10-22.
   * PDF questions (2026-10-02): the declared fuente file was resolved in the corpus (exact name,
     else a unique numeric-id prefix); two declared files do not exist (993_Bartelheim... for Q15,
     Variscita_jadeita_2021.pdf for Q30) and were replaced by free-text search on their topic words.
@@ -102,16 +106,20 @@ GOLD_LABELS: dict = {1: {'answer': 'En 1886.',
                     'filename': 'c14_v2.geojson',
                     'yacimiento_id': 14371,
                     'yacimiento_nombre': 'Valencina, Cerro de la Cabeza, Parcela Municipal'}],
-     'needs_review': True,
-     'note': "Site-name match on the GT ('Valencina, Cerro de la Cabeza'); the GT date 175 +/- 20 "
-             "and the sector name 'Ladera Sur' occur in NO corpus GeoJSON, so these rows cannot "
-             'carry the GT value. The GT sentence actually occurs in PDF 1135_Poblado_2021.pdf, '
-             'which is not the declared fuente (geojson) - human must decide whether to add it. '
-             'GeoJSON check missing: 175.',
+     'needs_review': False,
+     'note': "Site-name match on the GT ('Valencina, Cerro de la Cabeza'). Audit 2026-10-20: the "
+             "175±20 value is in PDF 1135_Poblado_2021.pdf at line 1603 ('191±20 BP y 175±20 BP'), "
+             'but the paper calls it one of "dos dataciones modernas" from intrusive olive seeds '
+             '(cal. 1660-1949 AD), not a Chalcolithic date. "Ladera Sur" appears in no GeoJSON '
+             'feature (0), and 175±20 appears in the GeoJSON only at Soto de Medinilla (id 10579) '
+             'and Llanos del Jautón (id 11747), not at Valencina. The GT sentence is literally '
+             'supported by 1135, but the "most recent date" is archaeologically questionable. '
+             'Closed 2026-10-20: gold unchanged (1135 + c14_v2.geojson); the GT is accepted as the '
+             'reference.',
      'question': '¿Es correcta la datación -1377±23 para Valencina Cerro de la Cabeza Ladera Sur '
                  'como la más reciente del área?',
      'source': 'geojson',
-     'verified': False},
+     'verified': True},
  5: {'answer': 'No, estas dataciones son más compatibles con el período Paleolítico y Mesolítico.',
      'answer_bp': None,
      'gold_docs': [{'bp_max': 33900,
@@ -254,14 +262,14 @@ GOLD_LABELS: dict = {1: {'answer': 'En 1886.',
                '- Saladares IA3',
      'answer_bp': None,
      'gold_docs': [{'filename': '936_BronceFinal_2016.pdf'}],
-     'needs_review': True,
-     'note': "GT content not found in the gold PDFs: Torreló d'Onda GT writes the site as "
-             '"Torreló d\'Onda" but the source consistently writes "Torrelló d\'Onda" '
-             '(single/double-l GT typo); every other checked term is present.',
+     'needs_review': False,
+     'note': 'Manual review 2026-10-20: the only mismatch is a GT typo, "Torreló d\'Onda" vs '
+             '"Torrelló d\'Onda": the source has 17 "Torrelló" and 0 "Torreló". Every other '
+             'checked term is present; the gold doc 936_BronceFinal_2016.pdf is correct.',
      'question': 'Periodización del Bronce Final en el Levante de la Península Ibérica, cronología '
                  'de las fases y principales ejemplos de yacimientos asignados a las mismas.',
      'source': '936_BronceFinal_2016.pdf',
-     'verified': False},
+     'verified': True},
  10: {'answer': 'Lo dividimos en dos áreas: poblamiento neolítico en el valle medio y alto del '
                 'Tajo y poblamiento neolítico de La Mancha.\n'
                 '- Valle del Tajo: En la zona de la Sierra madrileña se localiza la Cueva de La '
@@ -418,14 +426,19 @@ GOLD_LABELS: dict = {1: {'answer': 'En 1886.',
                 '- Camino de Yeseras\n'
                 '- La Pijotilla',
       'answer_bp': None,
-      'gold_docs': [{'filename': '1093_adressing_2020.pdf'}],
-      'needs_review': True,
-      'note': 'GT content not found in the gold PDFs: Praia das Maçãs, Palmela, Señorío de Guzmán, '
-              'Gilena, Pedra do Ouro, Verdelha dos Ruivos, Los Algarbes, Cerro de la Virgen, '
-              'Camino de Yeseras Declared source 993_Bartelheim_et_al_Iberian '
-              'Chalcolithic_2017.pdf is absent from the corpus (no 993_ file); the candidate was '
-              "chosen by free-text search on 'Bartelheim' (18 docs cite Bartelheim) ranked by GT "
-              'site coverage (1093 covers 12 of the 21 GT sites).',
+      'gold_docs': [{'filename': '825_2013.pdf'},
+                   {'filename': '678_2009_2.pdf'}],
+      'needs_review': False,
+      'note': 'Manual review 2026-10-20: declared source 993_Bartelheim_et_al_Iberian '
+              'Chalcolithic_2017.pdf is absent from the corpus. Gold = 825_2013 (García Sanjuán '
+              'et al., ivory craftsmanship in the Southern Iberian Copper Age; 13/17 unique GT '
+              'sites, 103 "ivory" + 28 "marfil" matching lines) + 678_2009_2 (Lisbon megalithism '
+              'thesis; covers Alcalar, Pedra do Ouro and Verdelha dos Ruivos). The union covers '
+              '16 of the 17 unique sites; Cerro de la Virgen is absent from both (1110_la vida '
+              'en la frontera argárica_2020 mentions it with ivory context, but is not in the '
+              'gold set). The old proxy 1093_adressing_2020 covered only 8/17 sites and mentions '
+              'ivory only twice (one Perdigões context and one bibliography title; 0 "marfil"), '
+              'so it was removed.',
       'question': 'Sitios arqueológicos calcolíticos da Península Ibérica onde foram encontrados '
                   'objetos de marfim.',
       'source': '993_Bartelheim_et_al_Iberian Chalcolithic_2017.pdf',
@@ -464,7 +477,7 @@ GOLD_LABELS: dict = {1: {'answer': 'En 1886.',
       'source': '1006_La revolució neolítica. La Draga, el poblat dels prodigis_2017.pdf',
       'verified': True},
  17: {'answer': 'Las ocupaciones humanas en alta montaña en los Pirineos se documentan desde el '
-                'Mesolítico (12.000 cal BC) hasta el Calcolítico (2000 cal BC):\n'
+                'Mesolítico (18.000 cal BC) hasta el Calcolítico (2000 cal BC):\n'
                 '• Mesolítico: Ocupaciones estacionales en abrigos y cuevas de media montaña, así '
                 'como en abrigos y a acielo abierto en zonas altas, con evidencias en ambo casos '
                 'de caza y recolección. Tenemos los yacimientos del nivel 5 del Dolmen de la Font '
@@ -475,77 +488,39 @@ GOLD_LABELS: dict = {1: {'answer': 'En 1886.',
                 'Tracito, Els Trocs y El Sardo confirman la presencia de comunidades '
                 'agropastorales por encima de los 1500 m. Además, lael yacimiento de Balma '
                 'Margineda (Andorra), que actualmente se interpreta como parte de una ocupación '
-                'larga de media montaña desde desde 12.000 cal BC hasta 5000 cal BC. Esta cueva '
+                'larga de media montaña desde desde 18.000 cal BC hasta 5000 cal BC. Esta cueva '
                 'tiene ocupación durante el Paleolítico y Mesolítico, además de algunas dataciones '
                 'post-neolíticas.\n'
                 '• Neolítico final / Calcolítico: Intensificación del poblamiento con pastoralismo '
                 'organizado y estructuras (cabañas, almacenamientos) hasta 2400 m',
       'answer_bp': None,
       'gold_docs': [{'filename': '1025_The_Beginning_of_High_Mountain_Occupations_in_the_2017.pdf'}],
-      'needs_review': True,
-      'note': "GT content not found in the gold PDFs: 12.000 GT's Mesolithic date 12.000 cal BC is "
-              'not in the source, whose title gives the range 18,000-2000 cal BC; all seven GT '
-              'site names are present.',
+      'needs_review': False,
+      'note': 'Manual review 2026-10-20: the source title gives the range 18,000-2000 cal BC and '
+              'contains no 12,000 in any form (checked 12 with separators and ka/kyr); the answer '
+              'was corrected from 12.000 to 18.000 cal BC; all seven GT site names are present.',
       'question': 'When did human settlements in the high mountains of the Pyrenees begin, and '
                   'which archaeological sites provide evidence of them?',
       'source': '1025_The_Beginning_of_High_Mountain_Occupations_in_the_2017.pdf',
-      'verified': False},
- 18: {'answer': 'cronologias del Mesolitic funerario por regiones (cualitativo)',
+      'verified': True},
+ 18: {'answer': "La diferència més significativa entre la regió mediterrània i la regió cantàbrica i Portugal s'observa en l'aparició de cementiris durant el mesolític inicial. A més, en avaluar les dades de les tres zones de la Península Ibèrica, es poden identificar els següents patrons cronològics.\n"
+                "A la regió mediterrània, les datacions d'El Collado mostren que els cementiris van aparèixer al voltant del 9475-9300 cal BP. Aquest tipus de pràctica funerària continuarà en altres jaciments propers, com Casa Corona i Cingle del Mas Nou. A diferència del cementiri d'El Collado, que va estar en ús durant uns 1.100 anys, segons les datacions obtingudes, a Casa Corona i Cingle del Mas Nou el seu període d'ús és molt més breu (8007-7583 cal BP). A més, Cingle del Mas Nou es diferencia d'altres jaciments funeraris mesolítics de la Península Ibèrica en què els restes de set individus (complets i incomplets) van ser dipositats en una única estructura.\n"
+                "A la façana atlàntica de Portugal, les primeres proves de cementiris a l'estuari de Muge daten de 8409-8030 cal BP (a Cabeço de Arruda, per exemple). Aquests s'associen a grans jaciments de restes de mol·luscs de més de 5 m de gruix, utilitzats durant un llarg període de temps. A l'estuari del Sado, les datacions són lleugerament més recents que a Muge, començant al voltant del 8200 cal BP (per exemple, a Amoreiras). Està clar que entre el 8160 i el 7970 cal BP, els grups mesolítics enterraven sistemàticament tots o alguns dels seus morts en cementiris.\n"
+                "Finalment, les datacions dels jaciments funeraris del nord de la Península Ibèrica (costa cantàbrica) amb dos o més individus indiquen que els primers enterraments mesolítics agrupats van ser una mica més recents (entre 7981 i 6636 cal BP). En qualsevol cas, cal destacar que, a diferència de les altres dues zones, en la majoria dels jaciments només s'ha documentat un únic individu o grups molt més reduïts, com en Los Canes i La Braña.",
       'answer_bp': None,
-      'gold_docs': [{'bp_max': 7365,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 14396,
-                     'yacimiento_nombre': 'Paré de Nogales'},
-                    {'bp_max': 7780,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 14397,
-                     'yacimiento_nombre': 'Cueva de los Postes'},
-                    {'bp_max': 6580,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 11555,
-                     'yacimiento_nombre': 'Alcalar 7'},
-                    {'bp_max': 8235,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 14410,
-                     'yacimiento_nombre': 'Chan do Lindeiro'},
-                    {'bp_max': 28840,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 10453,
-                     'yacimiento_nombre': 'La Garma'},
-                    {'bp_max': 5220,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 10629,
-                     'yacimiento_nombre': 'El Milano'},
-                    {'bp_max': 9290,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 10464,
-                     'yacimiento_nombre': 'Peña Oviedo'},
-                    {'bp_max': 31360,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 11294,
-                     'yacimiento_nombre': 'Cueva de Cofresnedo'},
-                    {'bp_max': 8470,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 10803,
-                     'yacimiento_nombre': 'Jaizkibel 3'},
-                    {'bp_max': 21600,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 10725,
-                     'yacimiento_nombre': 'Abauntz'},
-                    {'bp_max': 8930,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 11062,
-                     'yacimiento_nombre': 'Coveta del Marge del Moro'},
-                    {'bp_max': 7015,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 10470,
-                     'yacimiento_nombre': 'El Truchiro'}],
-      'needs_review': True,
-      'note': 'GT is qualitative; candidate set derived from funerary+Mesolithic typology. Needs '
-              'human confirmation.',
+      'gold_docs': [{'filename': '1168_The mesolithic of atlantic coastal spain_2022.pdf'},
+                    {'filename': '919_JuanGibaja_2015.pdf'}],
+      'needs_review': False,
+      'note': 'GT restored 2026-10-20 from the original dataset: the placeholder "cualitativo" '
+              'had replaced the full regional chronology. 919_JuanGibaja_2015 contains every date '
+              'and named site (9475-9300, 8007-7583, 8409-8030, 8160-7970, 7981-6636 cal BP); '
+              '1168 covers the Atlantic context and Los Canes/La Braña. Gold changed from the '
+              'mismatched 12-row geojson candidate set (funerary+Mesolithic typology; strict 10 / '
+              'broad 22) to the two declared source PDFs.',
       'question': 'Quines són les cronologies de les manifestacions funeràries del Mesolític a les '
                   'diferents regions peninsulars?',
-      'source': '1168_The mesolithic of atlantic coastal spain_2022.pdf; 919_JuanGibaja_2015.pdf'},
+      'source': '1168_The mesolithic of atlantic coastal spain_2022.pdf; 919_JuanGibaja_2015.pdf',
+      'verified': True},
  19: {'answer': '16 comunidades con su datación mas antigua',
       'answer_bp': None,
       'gold_docs': [{'bp_max': 51914,
@@ -731,205 +706,15 @@ GOLD_LABELS: dict = {1: {'answer': 'En 1886.',
                 '- La Ocañuela, situado en la provincia de Toledo (Ocaña). Coordenadas: longitud '
                 '-3,56196, latitud 39.95578\n',
       'answer_bp': None,
-      'gold_docs': [{'bp_max': 5090,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 10272,
-                     'yacimiento_nombre': 'La Ocañuela'},
-                    {'bp_max': 4970,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 14352,
-                     'yacimiento_nombre': 'La Mina'},
-                    {'bp_max': 5000,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 10561,
-                     'yacimiento_nombre': 'La Tarayuela'},
-                    {'bp_max': 6660,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 10273,
-                     'yacimiento_nombre': 'La Paleta'},
-                    {'bp_max': 6230,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 14250,
-                     'yacimiento_nombre': 'El Tonto'},
-                    {'bp_max': 14000,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 10254,
-                     'yacimiento_nombre': 'Verdelpino'},
-                    {'bp_max': 5910,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 10702,
-                     'yacimiento_nombre': "O'Donnell"},
-                    {'bp_max': 5510,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 11909,
-                     'yacimiento_nombre': 'La Atalaya'},
-                    {'bp_max': 5710,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 10268,
-                     'yacimiento_nombre': 'El Castillejo'},
-                    {'bp_max': 7195,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 10545,
-                     'yacimiento_nombre': 'Cueva de la Vaquera'},
-                    {'bp_max': 30280,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 10719,
-                     'yacimiento_nombre': 'Cueva de la Ventana'},
-                    {'bp_max': 3281,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 10685,
-                     'yacimiento_nombre': 'Capanegra/Deseada'},
-                    {'bp_max': 6500,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 10681,
-                     'yacimiento_nombre': 'Casa Montero'},
-                    {'bp_max': 4639,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 10705,
-                     'yacimiento_nombre': 'Pista de Motos'},
-                    {'bp_max': 5110,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 10546,
-                     'yacimiento_nombre': 'Peña de la Abuela'},
-                    {'bp_max': 5000,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 14028,
-                     'yacimiento_nombre': 'Portillo de las Cortes'},
-                    {'bp_max': 7165,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 10558,
-                     'yacimiento_nombre': 'La Revilla del Campo'},
-                    {'bp_max': 7013,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 10708,
-                     'yacimiento_nombre': 'Carlos Álvarez'},
-                    {'bp_max': 9085,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 10551,
-                     'yacimiento_nombre': 'La Lámpara'},
-                    {'bp_max': 5308,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 10560,
-                     'yacimiento_nombre': 'Túmulo de la Sima'},
-                    {'bp_max': 6490,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 10678,
-                     'yacimiento_nombre': 'El Cañaveral'},
-                    {'bp_max': 6015,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 10683,
-                     'yacimiento_nombre': 'El Congosto'},
-                    {'bp_max': 6250,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 10694,
-                     'yacimiento_nombre': 'Cueva de la Higuera'},
-                    {'bp_max': 5705,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 10680,
-                     'yacimiento_nombre': 'Colector H05'},
-                    {'bp_max': 5090,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 10272,
-                     'yacimiento_nombre': 'La Ocañuela'},
-                    {'bp_max': 4970,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 14352,
-                     'yacimiento_nombre': 'La Mina'},
-                    {'bp_max': 5000,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 10561,
-                     'yacimiento_nombre': 'La Tarayuela'},
-                    {'bp_max': 6660,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 10273,
-                     'yacimiento_nombre': 'La Paleta'},
-                    {'bp_max': 6230,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 14250,
-                     'yacimiento_nombre': 'El Tonto'},
-                    {'bp_max': 14000,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 10254,
-                     'yacimiento_nombre': 'Verdelpino'},
-                    {'bp_max': 5910,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 10702,
-                     'yacimiento_nombre': "O'Donnell"},
-                    {'bp_max': 5510,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 11909,
-                     'yacimiento_nombre': 'La Atalaya'},
-                    {'bp_max': 5710,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 10268,
-                     'yacimiento_nombre': 'El Castillejo'},
-                    {'bp_max': 7195,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 10545,
-                     'yacimiento_nombre': 'Cueva de la Vaquera'},
-                    {'bp_max': 30280,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 10719,
-                     'yacimiento_nombre': 'Cueva de la Ventana'},
-                    {'bp_max': 3281,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 10685,
-                     'yacimiento_nombre': 'Capanegra/Deseada'},
-                    {'bp_max': 6500,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 10681,
-                     'yacimiento_nombre': 'Casa Montero'},
-                    {'bp_max': 4639,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 10705,
-                     'yacimiento_nombre': 'Pista de Motos'},
-                    {'bp_max': 5110,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 10546,
-                     'yacimiento_nombre': 'Peña de la Abuela'},
-                    {'bp_max': 5000,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 14028,
-                     'yacimiento_nombre': 'Portillo de las Cortes'},
-                    {'bp_max': 7165,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 10558,
-                     'yacimiento_nombre': 'La Revilla del Campo'},
-                    {'bp_max': 7013,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 10708,
-                     'yacimiento_nombre': 'Carlos Álvarez'},
-                    {'bp_max': 9085,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 10551,
-                     'yacimiento_nombre': 'La Lámpara'},
-                    {'bp_max': 5308,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 10560,
-                     'yacimiento_nombre': 'Túmulo de la Sima'},
-                    {'bp_max': 6490,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 10678,
-                     'yacimiento_nombre': 'El Cañaveral'},
-                    {'bp_max': 6015,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 10683,
-                     'yacimiento_nombre': 'El Congosto'},
-                    {'bp_max': 6250,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 10694,
-                     'yacimiento_nombre': 'Cueva de la Higuera'},
-                    {'bp_max': 5705,
-                     'filename': 'c14_v2.geojson',
-                     'yacimiento_id': 10680,
-                     'yacimiento_nombre': 'Colector H05'}],
-      'needs_review': True,
+      'gold_docs': [{'filename': 'c14_v2.geojson'}],
+      'needs_review': False,
       'note': 'Deterministic derivation: haversine distance from Casa Montero (GeoJSON id 10681) '
               '<= 150 km and tipologia_crono contains Neolitico -> 24 unique yacimientos (48 '
               'feature rows: the GeoJSON stores every row twice). The GT lists 23 of them; the '
-              'extra one is Verdelpino (Cuenca, 125.2 km). This is close to what the filter route '
-              'computes itself, so the label grades near its own output - human confirmation '
-              'required.',
+              'extra one is Verdelpino (Cuenca, 125.2 km). Approved 2026-10-20: gold deduped to '
+              'one c14_v2.geojson; the label accepts the 24-site derivation (including Verdelpino) '
+              'and is kept as a route test (the filter computes the same list; file-level match '
+              'only).',
       'question': 'Yacimientos neolíticos situados a menos de 150 km de Casa Montero.',
       'source': 'varias entradas del geojson',
       'verified': True},
@@ -1127,17 +912,20 @@ GOLD_LABELS: dict = {1: {'answer': 'En 1886.',
                     {'filename': '757_2011.pdf'},
                     {'filename': '1150_At the begginings_2022.pdf'},
                     {'filename': '1146_Subsistence.pdf'}],
-      'needs_review': True,
-      'note': 'GT content not found in the gold PDFs: sepulcros de corredor, cuevas sepulcrales, '
-              'crómlechs The five declared sources carry the regional distribution (Navarra, Pais '
-              'Vasco, Cantabria) and the dolmen/menhir/cist terms, but the GT phrases "sepulcros '
-              'de corredor", "cuevas sepulcrales" and "cromlechs" do not occur in them.',
+      'needs_review': False,
+      'note': 'Manual review 2026-10-20: the five declared sources carry the regional distribution '
+              '(Navarra, Pais Vasco, Cantabria) and the concepts (dolmen, sepulcro de corredor, '
+              'cista, cueva sepulcral, menhir, crómlech), but the exact GT phrases "sepulcros de '
+              'corredor", "cuevas sepulcrales" and "crómlechs" do not occur literally. The counts '
+              'are a line-based audit trail, not a metric; the single "cueva sepulcral" in 943 is '
+              'a rock-art context (Peña del Cuarto), not funerary typology. Closed 2026-10-20 as '
+              'concept-level verified.',
       'question': '¿Cuáles son los principales tipos de arquitectura megalítica documentados en el '
                   'norte peninsular y cómo se distribuyen geográficamente?',
       'source': '1168_The mesolithic of atlantic coastal spain_2022.pdf; '
                 '943_DolmenHuesera_FernandezEraso_2016.pdf; 757_2011.pdf; 1150_At the '
                 'begginings_2022.pdf; 1146_Subsistence.pdf',
-      'verified': False},
+      'verified': True},
  27: {'answer': 'Las evidencias arqueológicas documentan una actividad metalúrgica consolidada en '
                 'el levante peninsular durante la Edad del Bronce (ca. 2200–1800 cal BC), basada '
                 'tanto en la producción local de objetos metálicos como en el intercambio de '
@@ -1145,7 +933,7 @@ GOLD_LABELS: dict = {1: {'answer': 'En 1886.',
                 'En yacimientos como Santa Llúcia (Alcalà de Xivert-Alcossebre, Castellón) se han '
                 'recuperado evidencias directas de producción metalúrgica, entre ellas gotas de '
                 'fundición o reducción, un lingote en forma de barra, un remache, una lámina '
-                'doblada y una daga con tres remaches,\n'
+                'doblada y un puñal de remaches,\n'
                 'hallados asociados a una vasija. Estos materiales indican actividades de '
                 'transformación y manufactura de objetos metálicos a pequeña escala.\n'
                 'El estudio de estos materiales mediante análisis elementales, metalografía e '
@@ -1162,18 +950,21 @@ GOLD_LABELS: dict = {1: {'answer': 'En 1886.',
                 'circulación de objetos de carácter ornamental y probablemente de prestigio.',
       'answer_bp': None,
       'gold_docs': [{'filename': '1022_Monteroetal4AiE_2017.pdf'},
-                    {'filename': '1108_Cronologia fundacional Malaka fenicia_2020.pdf'},
+                    {'filename': '1037_Hachas_2018.pdf'},
                     {'filename': '1013_Objetos de oro_2017.pdf'}],
-      'needs_review': True,
-      'note': 'GT content not found in the gold PDFs: alabardas, daga The three declared sources '
-              'cover Santa Lllucia / Alcala de Xivert, the 2200-1800 cal BC range, the ingot and '
-              'the gold tutuli, but neither "alabardas" nor "daga" occurs in them (both terms do '
-              'occur in ~30 other corpus documents).',
+      'needs_review': False,
+      'note': 'Manual review 2026-10-20: the declared sources include '
+              '1108_Cronologia_fundacional_2020 (Malaka, Phoenician) but it is not a gold doc; it '
+              'was removed as off-topic. Gold = 1022 (Santa Llúcia: "un pequeño puñal de remaches '
+              '(5.75 g)", 2200-1800 cal BC, metallurgical analyses), 1037 (67 "alabarda" mentions, '
+              'El Argar, southeast) and 1013 (gold tutuli). The "modelo dual" paragraph of the '
+              'answer is an inference: the gold docs support local production and supra-regional '
+              'exchange separately, but no single passage states the dual model literally.',
       'question': '¿Qué evidencias arqueológicas documentan la producción metalúrgica durante la '
                   'Edad del Bronce en el levante peninsular?',
       'source': '1022_Monteroetal4AiE_2017.pdf; 1108_Cronologia_fundacional_2020.pdf; '
                 '1013_Objetos_de_oro_2017.pdf',
-      'verified': False},
+      'verified': True},
  28: {'answer': 'Las prácticas funerarias colectivas están documentadas en la Península Ibérica '
                 'desde el Neolítico, aunque alcanzan su mayor desarrollo durante el Neolítico '
                 'Final y el Calcolítico, cuando constituyen uno de los rasgos característicos de '
@@ -1194,16 +985,18 @@ GOLD_LABELS: dict = {1: {'answer': 'En 1886.',
       'answer_bp': None,
       'gold_docs': [{'filename': '1000_oms_2017.pdf'},
                     {'filename': '1070_Deciphering Neolithic_2019.pdf'},
-                    {'filename': '1002_gibaja2016.pdf'}],
-      'needs_review': True,
-      'note': 'GT content not found in the gold PDFs: dólmenes, sepulcros de corredor, cuevas '
-              "sepulcrales All three site names (Cova Bonica, Puig d'en Roca, Can Gelats) are "
-              'present, but the GT typology phrases (dolmenes, sepulcros de corredor, cuevas '
-              'sepulcrales) do not occur in the three declared sources.',
+                    {'filename': '1002_gibaja2016.pdf'},
+                    {'filename': '675_2008.pdf'}],
+      'needs_review': False,
+      'note': 'Manual review 2026-10-20: the three declared sources (1000, 1070, 1002) contain '
+              'the site names (Cova Bonica, Puig d\'en Roca, Can Gelats) but not the typology; '
+              '675_2008 (IV Congreso del Neolítico Peninsular, Tomo II) supplies it (41 "dolmen", '
+              '53 "corredor", 33 "sepulcral") and was added to the gold set. The answer\'s '
+              'typology is therefore covered by 675_2008, not by the three declared sources.',
       'question': '¿Qué tipos de enterramientos colectivos se documentan durante el Neolítico y el '
                   'Calcolítico en la Península Ibérica?',
       'source': '1000_oms_2017.pdf; 1070_Deciphering Neolithic_2019.pdf; 1002_gibaja2016.pdf',
-      'verified': False},
+      'verified': True},
  29: {'answer': 'Durante la Prehistoria Reciente (Neolítico, Calcolítico y Edad del Bronce), la '
                 'caza de grandes mamíferos continuó practicándose en la Península Ibérica, aunque '
                 'desempeñó un papel complementario dentro de economías basadas principalmente en '
@@ -1267,20 +1060,19 @@ GOLD_LABELS: dict = {1: {'answer': 'En 1886.',
                 'de intercambio.',
       'answer_bp': None,
       'gold_docs': [{'filename': '1171_Practicas funerarias_2023.pdf'},
-                    {'filename': '932_distribution-and-chronological-framework-for-iberian-variscite-mining-and-consumption-at-pico-centeno-encinasola-spain_2016.pdf'}],
-      'needs_review': True,
-      'note': 'GT content not found in the gold PDFs: Cardona, Bretaña, Alpes Declared source '
-              'Variscita_jadeita_2021.pdf is absent from the corpus; the candidate was chosen by '
-              "free-text search on 'variscita'+'jadeita' (1171 is the best of 5 such docs: 11/15 "
-              'GT terms). "Cardona", "Bretana" and "Alpes" are absent from both gold PDFs (the '
-              'source says "alpine", not "Alps"), so the route/mountain terminology of the GT is '
-              'not fully backed here; other corpus docs holding Alpes+jadeita are 1036, 1091, 741, '
-              '958, 978.',
+                    {'filename': '932_distribution-and-chronological-framework-for-iberian-variscite-mining-and-consumption-at-pico-centeno-encinasola-spain_2016.pdf'},
+                    {'filename': '1091_Vaso decoracion_2019.pdf'}],
+      'needs_review': False,
+      'note': 'Declared source Variscita_jadeita_2021.pdf is absent from the corpus. The original '
+              'golds 1171 and 932 cover jadeite/variscite but not the route names; '
+              '1091_Vaso decoracion_2019.pdf adds Cardona (1), Bretaña (2) and Alpes (1) plus the '
+              'exchange-network context. Approved 2026-10-20: gold = 1171 + 932 + 1091. Other '
+              'candidates holding Alpes+jadeita (1036, 741, 958, 978) were not added.',
       'question': '¿Cómo se organizaron las redes de intercambio de jadeíta y variscita durante el '
                   'Neolítico y el Calcolítico en la Península Ibérica?',
       'source': 'Variscita_jadeita_2021.pdf; '
                 '932_distribution-and-chronological-framework-for-iberian-variscite-mining_2016.pdf',
-      'verified': False},
+      'verified': True},
  31: {'answer': 'Durante el Calcolítico y la Edad del Bronce, las redes de intercambio de ámbar y '
                 'marfil conectaron la Península Ibérica con regiones muy alejadas del Mediterráneo '
                 'y Europa, favoreciendo la circulación de materias primas exóticas destinadas '
@@ -1306,20 +1098,17 @@ GOLD_LABELS: dict = {1: {'answer': 'En 1886.',
       'answer_bp': None,
       'gold_docs': [{'filename': '1166_Producción y consumo de marfil_2022.pdf'},
                     {'filename': '1043_ambar_2018.pdf'}],
-      'needs_review': True,
-      'note': 'fuente contains an external web page (historia.nationalgeographic.com.es) that is '
-              'absent from the corpus, so the question can never be graded against retrieved '
-              'documents; gold_docs is empty on purpose and no substitute document was invented. '
-              'The other two fuente tokens do resolve in the corpus (1166_Producción y consumo de '
-              'marfil_2022.pdf -> 1166_Produccion y consumo de marfil_2022.pdf; '
-              '1043_ambar_2018.pdf -> 1043_ambar_2018.pdf) - a human may promote them if the URL '
-              'was only auxiliary.',
+      'needs_review': False,
+      'note': 'Manual review 2026-10-20: the external URL in source is absent from the corpus '
+              'and is auxiliary. The two corpus PDFs resolve and cover the two materials: 1166 '
+              '(78 "marfil", 18 "ivory", 63 "Bronce") and 1043 (85 "ámbar", 5 "Bronce"); the '
+              'Chalcolithic coverage is thin (3 and 1 mentions). Gold docs = 1166 + 1043.',
       'question': '¿Cómo evolucionaron las redes de intercambio de ámbar y marfil durante el '
                   'Calcolítico y la Edad del Bronce en la Península Ibérica?',
       'source': '1166_Producción y consumo de marfil_2022.pdf; 1043_ambar_2018.pdf; '
                 'https://historia.nationalgeographic.com.es/a/uso-ambar-peninsula-iberica-paleolitico-hasta-edad-bronce_21014',
-      'ungradable': True,
-      'verified': False},
+      'ungradable': False,
+      'verified': True},
  32: {'answer': 'La interpretación de los depósitos funerarios prehistóricos en cuevas requiere '
                 'considerar los procesos tafonómicos, es decir, el conjunto de transformaciones '
                 'que afectan a los restos desde la muerte de los individuos hasta su recuperación '
@@ -1370,6 +1159,63 @@ GOLD_LABELS: dict = {1: {'answer': 'En 1886.',
       'source': '1008_TafonomiaMarcoMetodologico_2017.pdf; 1061_Taphonomic_2018.pdf; 1124_The '
                 'human remains_2020.pdf; 1035_Chronological reassessment_2018.pdf',
       'verified': True}}
+
+# ── Ronda 3: radios (Q33, Q34) ───────────────────────────────────────────────
+# Deterministic haversine sets computed from c14_v2.geojson; the route returned
+# the same set on 2026-10-22 (Q33 with GEO_USE_CITY_COORDS=1).
+GOLD_LABELS[33] = {
+    'answer': 'Los yacimientos en un radio de 30 km de la capital de Jaén son los siguientes:\n'
+              '- Marroquíes Bajos, en Jaén (Jaén, ES). Coordenadas: longitud -3.783589, latitud 37.782748.\n'
+              '- Cerro de la Horca, en La Guardia de Jaén (Jaén, ES). Coordenadas: longitud -3.726723, latitud 37.774099.\n'
+              '- La Plaza de Armas (Puente Tablas), en Jaén (Jaén, ES). Coordenadas: longitud -3.749796, latitud 37.810007.\n'
+              '- Grañena Baja, en Jaén (Jaén, ES). Coordenadas: longitud -3.773173, latitud 37.872946.\n'
+              '- Polideportivo de Martos, en Martos (Jaén, ES). Coordenadas: longitud -3.975795, latitud 37.718222.\n'
+              '- Venta del Rapa, en Mancha Real (Jaén, ES). Coordenadas: longitud -3.602263, latitud 37.828880.\n'
+              '- Venta del Llano, en Mengíbar (Jaén, ES). Coordenadas: longitud -3.785212, latitud 37.935957.\n'
+              '- Cortijo de la Torre, en Arjona (Jaén, ES). Coordenadas: longitud -4.012287, latitud 37.898171.\n'
+              '- Cortijo del Puerto, en Castillo de Locubín (Jaén, ES). Coordenadas: longitud -3.894432, latitud 37.556631.\n'
+              '- Cerro de los Vientos, en Baeza (Jaén, ES). Coordenadas: longitud -3.546180, latitud 37.928296.',
+    'answer_bp': None,
+    'gold_docs': [
+        {'filename': 'c14_v2.geojson', 'yacimiento_id': 10014, 'yacimiento_nombre': 'Marroquíes Bajos'},
+        {'filename': 'c14_v2.geojson', 'yacimiento_id': 10035, 'yacimiento_nombre': 'Cerro de la Horca'},
+        {'filename': 'c14_v2.geojson', 'yacimiento_id': 10017, 'yacimiento_nombre': 'La Plaza de Armas (Puente Tablas)'},
+        {'filename': 'c14_v2.geojson', 'yacimiento_id': 14367, 'yacimiento_nombre': 'Grañena Baja'},
+        {'filename': 'c14_v2.geojson', 'yacimiento_id': 10018, 'yacimiento_nombre': 'Polideportivo de Martos'},
+        {'filename': 'c14_v2.geojson', 'yacimiento_id': 11761, 'yacimiento_nombre': 'Venta del Rapa'},
+        {'filename': 'c14_v2.geojson', 'yacimiento_id': 14131, 'yacimiento_nombre': 'Venta del Llano'},
+        {'filename': 'c14_v2.geojson', 'yacimiento_id': 10012, 'yacimiento_nombre': 'Cortijo de la Torre'},
+        {'filename': 'c14_v2.geojson', 'yacimiento_id': 10010, 'yacimiento_nombre': 'Cortijo del Puerto'},
+        {'filename': 'c14_v2.geojson', 'yacimiento_id': 14379, 'yacimiento_nombre': 'Cerro de los Vientos'},
+    ],
+    'needs_review': False,
+    'note': 'Haversine <= 30 km from Jaén capital (37.7651913, -3.7903594); 10 sites. '
+            'retrieve_filtered returned the same 10 with GEO_USE_CITY_COORDS=1 on 2026-10-22.',
+    'question': 'Yacimientos en un radio de 30 km de la capital de Jaén.',
+    'source': 'varias entradas del geojson',
+    'verified': True,
+}
+
+GOLD_LABELS[34] = {
+    'answer': 'Los yacimientos en un radio de 20 km del yacimiento de Ca Na Costa son los siguientes:\n'
+              '- Ca Na Costa, en Formentera (Illes Balears, ES). Coordenadas: longitud 1.451266, latitud 38.727922.\n'
+              '- Cap de Barbaria II, en Formentera (Illes Balears, ES). Coordenadas: longitud 1.400970, latitud 38.657782.\n'
+              '- Sa Cala, en Formentera (Illes Balears, ES). Coordenadas: longitud 1.552200, latitud 38.688005.\n'
+              '- Can Sergent I, en Sant Josep de Sa Talaia (Illes Balears, ES). Coordenadas: longitud 1.345297, latitud 38.876014.',
+    'answer_bp': None,
+    'gold_docs': [
+        {'filename': 'c14_v2.geojson', 'yacimiento_id': 11002, 'yacimiento_nombre': 'Ca Na Costa'},
+        {'filename': 'c14_v2.geojson', 'yacimiento_id': 14212, 'yacimiento_nombre': 'Cap de Barbaria II'},
+        {'filename': 'c14_v2.geojson', 'yacimiento_id': 11693, 'yacimiento_nombre': 'Sa Cala'},
+        {'filename': 'c14_v2.geojson', 'yacimiento_id': 11009, 'yacimiento_nombre': 'Can Sergent I'},
+    ],
+    'needs_review': False,
+    'note': 'Haversine <= 20 km from Ca Na Costa (38.727922, 1.451266); 4 sites. '
+            'retrieve_filtered returned the same 4 on 2026-10-22.',
+    'question': 'Yacimientos en un radio de 20 km del yacimiento de Ca Na Costa.',
+    'source': 'varias entradas del geojson',
+    'verified': True,
+}
 
 # 1-based: only question 31 remains, because it is ungradable (external URL source).
 UNLABELLED_QUESTIONS = [31]
