@@ -1,0 +1,530 @@
+# Ingesta corpus inventory - idearq-rag
+# files: 526 | total: 4.58 GB
+# (source PDFs, 4.3 GB — kept out of git; archival candidate: Zenodo)
+
+     2637496  1000_oms_2017.pdf
+     1213329  1001_HierrosAntiguos_2017.pdf
+     2024936  1002_gibaja2016.pdf
+      391243  1003_La_cronologia_radiocarbonica_de_las_primeras_manif_2017.pdf
+     2720593  1004_AsMamelasIberCrono_2017.pdf
+    28086679  1006_La revolució neolítica. La Draga, el poblat dels prodigis_2017.pdf
+     1455473  1007_Peñon_IberCrono_2017.pdf
+      565013  1008_TafonomiaMarcoMetodologico_2017.pdf
+     8107722  1009_KOBIE_Paleoantropologia_2017.pdf
+     1068862  1010_IberCrono_2017.pdf
+     3880816  1011_Neolothic ditched_2017.pdf
+     1394060  1013_Objetos de oro_2017.pdf
+      315282  1015_Dataciones_2017.pdf
+     7712383  1016_Cova_Guineu_2017.pdf
+     2846438  1017_Ceramica_campaniforme_2017.pdf
+      623114  1018_Practicas_funerarias_IberCrono_2017.pdf
+     2647511  1019_Reconstructing_2017.pdf
+      659844  1020_RedilesyPastores_2017.pdf
+     2773467  1021_Resilience_2017.pdf
+     4878783  1022_Monteroetal4AiE_2017.pdf
+     1756452  1023_Socio_ecology_2017.pdf
+     1272921  1024_IberCrono_2017.pdf
+     1481257  1025_The_Beginning_of_High_Mountain_Occupations_in_the_2017.pdf
+     2585234  1026_Material genetic_2017.pdf
+     2248090  1027_Panoria_2017.pdf
+     1486430  1028_IberCrono_2017.pdf
+      517406  1029_Enterramiento_colectivo_2017.pdf
+    10675325  1030_Fondos de cabaña_2017.pdf
+     7443434  1031_Ceramicas pintadas_2018.pdf
+     6402849  1032_A Tecnologia Lítica do Fim do Tardiglaciar no Centro de Portugal_2018.pdf
+    14372344  1033_Assembling_2018.pdf
+     9261129  1034_CampaniformeNortePortugal_2018.pdf
+     8162863  1035_Chronological reassessment of the middle to upper paleolithic_2018.pdf
+     2283954  1036_chronology_2018.pdf
+      863915  1037_Hachas_2018.pdf
+     1459065  1038_Damaged_Burials_or_Reliquiae_Cogotenses_On_the_Acc_2018.pdf
+     1611293  1039_Egiptian mongoose_2018.pdf
+    23040239  1040_El Castru_2018.pdf
+    12365191  1041_Conjunto circulos pirenaicos_2018.pdf
+      750761  1042_Pico de la mora_2018.pdf
+      657746  1043_ambar_2018.pdf
+     3050817  1044_Menéndez Blanco et al_2018_Escavación d'una estructura de combustión del cambeo d'Era n'Almoñu (Ayande)_2018.pdf
+     3299381  1046_Inhumaciones_2018.pdf
+    26926516  1047_excavaciones_ arqueológicas_2018.pdf
+     1155475  1048_Isotopic_evidence_mobility_large_scale_DIAZZORITA_Marta_2018.pdf
+     1124307  1049_La_cosecha_de_El_Garcel_Antas_Almeria_estructuras_2018.pdf
+      825112  1051_La cueva de El Cierro (Frusnu, Ribadesella). Campañas de excavación e investigación_2018.pdf
+    12762926  1053_Mirandoalamuerte_2018.pdf
+     2236476  1054_Landscapes_2018.pdf
+     8048628  1055_Fases ocupacion Morredon_2018.pdf
+    28828036  1056_Inicios Neolitico_2018.pdf
+     4191519  1057_complutum_pradosetal_2018.pdf
+     2592895  1058_Nuevos datos cronologicos cueva sepulcral neolotica_2018.pdf
+      233701  1059_Archaeometry - Higham - Radiocarbon Dates from the Oxford AMS System  Archaeometry Datelist 36_2018.pdf
+     4124036  1060_Shipping amphorae_2018.pdf
+     4525398  1061_Taphonomic_2018.pdf
+     5794715  1062_The beaker phenomenon_2018.pdf
+     4799389  1063_Tracing the chronology_2018.pdf
+     7476859  1064_Dialnet-TexteisArqueologicosPrehistoricosDoTerritorioPortu_2018.pdf
+      204161  1065_Gassiot-Clemente-2018-Pirineus catalans.pdf
+     1401347  1067_Animal mobility_2019.pdf
+     2655833  1068_Analisis estadistico dataciones_2019.pdf
+     9657148  1070_Deciphering Neolithic_2019.pdf
+     8515467  1071_Dobles exequias_2019.pdf
+    10542287  1072_El_Cerro_Bilanero_primeros_resultados_de_las_excav_2019.pdf
+      490681  1073_mesolitico en Cantabria_2019.pdf
+    41912175  1077_Cerro Bilanero_2019.pdf
+     5790727  1079_Edoetal_neocardial_2019.pdf
+    40110043  1088_Ana Catarina Sousa - Victor Gonçalves baja_2019.pdf
+     2616871  1089_Vista de Secuencia de ocupación y desarrollo constructivo del asentamiento de Caramoro I (Elche, Alicante)_ aportaciones a la arquitectura argárica _ Arqueología de la Arquitectura_2019.pdf
+     8742935  1090_Case Asturias_2019.pdf
+      794349  1091_Vaso decoracion_2019.pdf
+     1443384  1092_Radiocarbon dating_2020.pdf
+     5143779  1093_adressing_2020.pdf
+    18752334  1094_Pleistocene_2020.pdf
+    63854846  1095_Sobrarbe_2020.pdf
+    18485979  1096_Builders_2020.pdf
+    25095330  1097_Cingle del mas nou_2020.pdf
+     4637080  1098_Destroyed by fire_2020.pdf
+     7433262  1099_Asentamiento neolitico_2020.pdf
+    20751041  1100_Cerro alarcos_2020.pdf
+      111725  1101_poblado calcolitito Vilches_2020.pdf
+     4364821  1102_Cerro de los vientos_2020.pdf
+     1219686  1103_Area 11_2020.pdf
+     7372847  1104_Fauna e industria_2020.pdf
+      977177  1105_Hacia una nueva definicion_2020.pdf
+     6279375  1106_Estratagias agropecuarias_2020.pdf
+     4740486  1107_Construccion secular_2020.pdf
+     9410163  1108_Cronologia fundacional Malaka fenicia_2020.pdf
+     5827897  1109_Mederos-JimenezAvila2020-cronologa-Cancho-Roano-CPAUAM-Anejo4_2020.pdf
+    55694678  1110_la vida en la frontera argárica_2020.pdf
+     4784318  1112_Manipulacion de restos humanos en el Bronce medio_2020.pdf
+     2094093  1113_mobility across the pre pyrenean_2020.pdf
+     4133094  1114_Multi isotope_2020.pdf
+    13965872  1115_New archaelogical_2020.pdf
+     4851017  1116_Novos trabalhos_2020.pdf
+      897182  1117_nueva serie de dataciones_2020.pdf
+     2007157  1118_Nuevas dataciones_2020.pdf
+     1150842  1119_Prehistoric dogs_2020.pdf
+    27004865  1120_Prospecciones arqueologicas_2020.pdf
+     1093751  1122_The deposition_2021.pdf
+    17736965  1124_The human remains_2020.pdf
+     3323227  1125_life story_2020.pdf
+     2026250  1126_Radiocarbon_2020.pdf
+    13464285  1127_Wooden technology_2020.pdf
+    31714311  1128_AlmeidaValeraalta_2021.pdf
+     2655340  1130_Aportaciones_2021.pdf
+     4334859  1131_Assessing_2021.pdf
+     2869310  1132_Caprine mobility_2021.pdf
+      475512  1133_Casas de Don Pedro_2021.pdf
+    14058410  1134_Child burials_2021.pdf
+    11693469  1135_Poblado_2021.pdf
+    21620120  1136_Revestimiento_2021.pdf
+     3114444  1137_Emblems_2021.pdf
+     2178024  1138_Insight_2021.pdf
+    11089174  1139_Panoplia_2021.pdf
+     3122449  1140_Multidisciplinary investigation_2021.pdf
+    11778477  1141_Neolithic networking_2021.pdf
+    10381209  1142_Nuevas evidencias_2021.pdf
+    11083484  1143_Ritualidad_2021.pdf
+     4963158  1144_Secuencias cronologicas_2021.pdf
+    10592845  1145_Simbolismo_2021.pdf
+     5715782  1146_Subsistence.pdf
+    11648877  1147_Enclave singular_2021.pdf
+     6178672  1148_Fortificacion_2021.pdf
+     9299541  1149_Aportaciones al uso del espacio_2022.pdf
+     6032316  1150_At the begginings_2022.pdf
+     5441291  1151_Cerámica roja_2022.pdf
+     8765012  1153_Cueva de la dehesilla_2022.pdf
+     4430063  1154_Deposito ritual_2022.pdf
+    12263684  1155_El estudio de las tradiciones tecnicas_2022.pdf
+     8333176  1156_Monumento fundacional_2022.pdf
+    22540556  1157_Oppidum_2022.pdf
+     9299541  1158_Gorgociles_2022.pdf
+     1502354  1159_Cronologia temporalidad_2022.pdf
+    11653440  1160_La ceramica del neolitico antiguo_2022.pdf
+      649708  1161_La comunidad prehistorica_2022.pdf
+      891837  1162_La sima del ciervo_2022.pdf
+     5314333  1163_Nuevas dataciones_2022.pdf
+     9664760  1164_Nuevo tipo enterrador_2022.pdf
+     7584362  1165_O cocheiro_2022.pdf
+     3941957  1166_Produccion y consumo de marfil_2022.pdf
+     6653107  1167_The chronology_2022.pdf
+    11412082  1168_The mesolithic of atlantic coastal spain_2022.pdf
+     9720207  1169_The tempo of the iberian megalithic_2022.pdf
+    10561366  1170_Alabarda argarica_2022.pdf
+    34100835  1171_Practicas funerarias_2023.pdf
+    12890821  1172_A multi-stage bayesian modelling_2023.pdf
+    13163729  1173_Animal exploitation_2023.pdf
+      606809  1174_Aproximaciones bayesianas_2023.pdf
+    11579707  1175_Cronologia minas neoliticas Can Tintorer_2023.pdf
+     1897082  1176_betilos_2023.pdf
+     3554770  1177_Funerary practices in megalithic tombs_2023.pdf
+    17192362  1178_NewMegalithicMonumentAntequeraWorldHeritageSite-Antiquity_2023.pdf
+    10922590  1179_La_Balma_del_Barranc_de_La_Fontanella_Vilafranca_C_2023.pdf
+     8065782  1180_Aguilella_et_al2023CovachaBarrancoFrailes.pdf
+    21936778  1181_CuestaRomero2023metalurgia.pdf
+     3996744  1182_The earliest basketry in southern Europe_2023.pdf
+     1822612  1183_Necrópolis+de+Alcaide+Capítulo+4_2024.pdf
+   135608969  1184_Necropolis prehistorica de sepulcros excavados en el cortijo de Alcaide_2024.pdf
+     1782500  1185_Huet-NeoNet Atlantic-2024.pdf
+     9485295  1187_DiazDelRio_strontium_mobility_Iberia_2022.pdf
+     2582087  1190_1999.pdf
+     4695056  433_2000.pdf
+      284347  435_2000.pdf
+      589243  439_2000.pdf
+     4926700  440_2000.pdf
+     2596939  442_2000.pdf
+      496658  443_2000.pdf
+      549155  446_2000.pdf
+     4726985  447_2000.pdf
+     5030802  450_2000.pdf
+     3911180  451_2000.pdf
+     3758524  452_2000.pdf
+   123046550  454_2000.pdf
+     8681721  455_2000.pdf
+     2375927  456_2000.pdf
+    15623625  458_2000.pdf
+      827388  460_2000.pdf
+     1490377  461_2000.pdf
+      513979  462_2000.pdf
+     4648972  466_2001.pdf
+     2088940  467_2001.pdf
+    24720245  469_2001.pdf
+     6873175  472_2001.pdf
+      902289  473_2001.pdf
+      188782  476_2001.pdf
+      880571  477_2001.pdf
+     7008183  478_2001.pdf
+     9356623  479_2001.pdf
+      228835  480_2001.pdf
+      183743  482_2001.pdf
+     1621157  483_2001_error.pdf
+     7147047  484_2001.pdf
+      106274  485_2001.pdf
+    57618681  486_2001.pdf
+     4652173  488_2001.pdf
+      347985  489_2001.pdf
+     1097540  490_2001.pdf
+     2999991  491_2001.pdf
+      236603  575_JuanCabanillesetal_2005.pdf
+     3449280  576_santa_MAria_De_Castro_2005.pdf
+      372549  577_yacimiento_Calcolitico_Santa_Lucia_2005.pdf
+    62761345  580_2005.pdf
+     4230686  582_2005.pdf
+     3524401  583_2005.pdf
+   289377548  586_2005.pdf
+     8546401  587_2005.pdf
+     5726313  591_2005.pdf
+     2531442  593_2005.pdf
+     3783094  594_2005.pdf
+    65093199  595_2005.pdf
+      420006  596_2005.pdf
+     8301980  597_2005.pdf
+     2876108  598_2005.pdf
+     1043288  599_2005.pdf
+     5821766  600_2005.pdf
+      138766  601_2005.pdf
+    28561191  602_2005.pdf
+     1935459  603_2005.pdf
+     4590151  604_2005.pdf
+    17307791  605_2005.pdf
+      425542  606_2005.pdf
+     1876339  610_2005.pdf
+     2410735  611_2005.pdf
+     4721871  612_2005.pdf
+     1114852  613_2005.pdf
+     1843059  614_2005.pdf
+      390777  615__2006.pdf
+    32413859  616_2006.pdf
+      342308  617_2006.pdf
+     1708667  619_2006.pdf
+     1827286  620_2006.pdf
+    67406282  621_2006.pdf
+     1591392  622_2006.pdf
+     1837706  623_2006.pdf
+      171046  624_2007.pdf
+     6600267  625_2007.pdf
+     6600267  625_Cronologia_absoluta_e_relativa_da_constr_2007.pdf
+      751069  626_2007.pdf
+      819398  627_2007.pdf
+     1153307  628_2007.pdf
+     3658460  630_2007.pdf
+      535099  647_2008.pdf
+     3132907  648_2008.pdf
+     1382738  649_2008.pdf
+     2907483  651_2008.pdf
+     1164821  652_2008.pdf
+      357268  653_2008.pdf
+     8094024  654_2008.pdf
+     9991921  655_2008.pdf
+     1648386  656_2008.pdf
+      207634  657_2008.pdf
+      832798  659_2008.pdf
+      699540  660_2008.pdf
+      571221  661_2008.pdf
+     2172595  662_2008.pdf
+      173312  663_2008.pdf
+    25465710  664_2008.pdf
+      358795  665_2008.pdf
+      178574  666_2008.pdf
+      224772  667_2008.pdf
+      646215  669_2008.pdf
+     3488777  670_2008.pdf
+      924581  671_2008.pdf
+     2440500  672_2008.pdf
+      281521  673_2008.pdf
+     8094024  675_2008.pdf
+     7517559  676_2009.pdf
+      829221  677_2009.pdf
+     8622873  678_2009.pdf
+   456930977  678_2009_1.pdf
+     8622873  678_2009_2.pdf
+     1313283  679_2009.pdf
+     1312935  680_2009.pdf
+    32692556  681_2009.pdf
+     2687301  682_2009.pdf
+     2687301  683_2009.pdf
+     1498894  684_2009.pdf
+     2831942  685_2009.pdf
+     2574632  686_2009.pdf
+      373107  689_2009.pdf
+    19282351  690_2009.pdf
+     1873924  692_2009.pdf
+     1583838  693_2009.pdf
+     3004313  694_2009.pdf
+     7843339  695_2009.pdf
+     2746415  697_2009.pdf
+    12269842  698_2009.pdf
+     2902411  699_2009.pdf
+     1082115  700_2009.pdf
+      766142  701_2009.pdf
+      264569  702_2009.pdf
+      175291  703_2009.pdf
+      311404  704_2009.pdf
+      974699  705_2009.pdf
+     1383824  706_2009.pdf
+      933241  707_2009.pdf
+     1008234  708_2009.pdf
+     4347738  710_2010_ams-dating-of-human-bone-from-cova-de-la-pastora-new-evidence-of-ritual-continuity-in-the-prehistory-of-eastern-spain.pdf
+     8173069  713_2010_alopezm,+Documento.pdf
+     1339524  714_2010_BlancoRotea_2010_CarballeiraEspirituSto_TAPA41.pdf
+     2323522  715_2010_cavidades_funerario_neolitico.pdf
+     6838698  717_2010_Bettencourt 2010 Pré-História do Leça.pdf
+       45329  718_2010_2010-4-Carvalho et  al data barley Promontoria.pdf
+     2326821  721_2010_El_Poblado_de_El_Castanuelo_Aracena_y_el.pdf
+     1013524  723_2010_344-Texto del artículo-349-1-10-20110112.pdf
+     4963351  725_2010_Hipogeus funerarios_2011.pdf
+     2790183  727_2010_TIT_Velasquez.pdf
+      418134  728_2010_1-s2.0-S0003552110000749-main.pdf
+     2480069  730_2010_Dialnet-LaCuevaDeLasOrcillas1-3367462.pdf
+     3408827  731_2010_187-Texto del artículo-191-1-10-20100719.pdf
+     3289589  736_2010_Texto del artículo-188-1-10-20100719.pdf
+     2340422  737_2010_Texto del artículo-187-1-10-20100719.pdf
+     2948826  738_2010_Texto del artículo-192-1-10-20100719.pdf
+     4042663  739_2010_O_Neolitico_antigo_da_Baixa_Estremadura.pdf
+     2441176  740_2010_1-s2.0-S0305440310001974-main.pdf
+     2005774  741_2010_Gibaja-2010-Prácticas funerarias durante el neolítico...pdf
+     2808698  742_2010_Texto del artículo-189-1-10-20100719.pdf
+      543992  743_2010_The Emergence of Muge Mesolithic Shell Middens in Central Portugal and the 8200 cal yr BP Cold Event.pdf
+     2224571  744_2010_Llorente2010-TheharesfromCovaFosca-.pdf
+      756951  745_2010_The_Neolithic_Early_Bronze_Age_Mortuary.pdf
+      728431  746_2010_the-radiocarbon-chronology-of-el-miron-cave-cantabria-spain-new-dates-for-the-initial-magdalenian-occupations.pdf
+    27930357  747_2010_25859977.pdf
+     1265423  748_2010_Salduie10_Arenal_Domingo.pdf
+     2829045  749_2010_s2.0-S0305440310002566-main.pdf
+     1577553  750_2011.pdf
+     1022114  751_2011.pdf
+      268621  752_2011.pdf
+     2213550  753_2011.pdf
+     3180114  755_2011.pdf
+     2385857  757_2011.pdf
+       81962  758_2011.pdf
+     1912653  759_2011.pdf
+      673768  760_2011.pdf
+      630785  761_2011.pdf
+      926222  762_2011.pdf
+     2656478  763_2011.pdf
+    14261978  764_2011.pdf
+      752031  765_2011.pdf
+     1313283  767_2011.pdf
+      961714  768_2011.pdf
+     8103220  770_2011.pdf
+     8103220  771_2011.pdf
+    33755553  772_2011.pdf
+     1983545  774_2011.pdf
+     2284587  776_2011.pdf
+     1126708  777_2011.pdf
+      504732  778_2011.pdf
+     5056098  779_2012.pdf
+      239165  780_2012.pdf
+   326064312  781_2012.pdf
+     2688485  782_2012.pdf
+      918833  783_2012.pdf
+     4332484  784_2012.pdf
+     2225732  785_2012.pdf
+     1332229  787_2012.pdf
+     8709184  788_2012.pdf
+     4434598  789_2012.pdf
+     3199579  790_2012.pdf
+     2121456  791_2012.pdf
+     2033038  792_2012.pdf
+    60365282  793_2012.pdf
+     6727397  794_2012.pdf
+     2154345  796_2012.pdf
+    11527242  797_2012.pdf
+     5145514  798_2012.pdf
+     6458182  799_2012.pdf
+     8521031  800_2012.pdf
+     2162131  801_2012.pdf
+     3041044  802_2012.pdf
+     1934960  803_2012.pdf
+     2526786  804_2012.pdf
+     1250389  805_2012.pdf
+     1793160  806_2012.pdf
+     3300836  807_2012.pdf
+     1139605  808_2012.pdf
+     1139605  809_2013.pdf
+     2010332  810_2013.pdf
+     3481129  812_2013.pdf
+     5718313  813_2013.pdf
+      538977  814_2013.pdf
+      715272  815_2013.pdf
+    38099202  817_2013.pdf
+     1568030  818_2013.pdf
+    44164931  819_2013.pdf
+      471683  820_2013.pdf
+      923770  824_2013.pdf
+     1232901  825_2013.pdf
+     2975481  826_2013.pdf
+    35224545  827_2013.pdf
+      694878  828_2013.pdf
+     5212595  830_2013.pdf
+     1869986  831_2013.pdf
+    12305650  833_2013.pdf
+     4531823  834_2013.pdf
+     2104270  835_2013.pdf
+      633392  836_2013.pdf
+     3561096  837_2013.pdf
+     1346653  838_2013.pdf
+     3429474  839_2013.pdf
+     4416562  840_2013.pdf
+     3512036  841_2013.pdf
+     6803496  842_2013.pdf
+     6833105  843_2013.pdf
+     6601853  844_2013.pdf
+     8910453  845_2014.pdf
+     6170970  846_2014.pdf
+     7862987  847_2014.pdf
+     7862873  848_2014.pdf
+     1395470  850_2014.pdf
+     1090130  851_2014.pdf
+     7843339  852_2014.pdf
+     2162678  853_2014.pdf
+     5484777  854_2014.pdf
+     3520173  855_2014.pdf
+      177062  856_2014.pdf
+     6588486  858_2014.pdf
+     1360180  860_2014.pdf
+     1621288  861_2014.pdf
+     5695166  862_2014.pdf
+     5856425  863_2014.pdf
+     1102529  864_2014.pdf
+     5390206  865_2014.pdf
+     1667388  866_2014.pdf
+      597274  867_2014.pdf
+     3598544  868_2014.pdf
+     3025375  871_2014.pdf
+     8336442  872_2014.pdf
+     2604146  873_2014.pdf
+     3248975  875_2014.pdf
+    46385519  877_2014.pdf
+     2770156  878_2014.pdf
+     4028869  879_2014.pdf
+     3091364  881_2014.pdf
+     1806104  882_2014.pdf
+      856280  884_2015.pdf
+     1003454  885_2015.pdf
+     2990710  886_2015.pdf
+      809479  887_2015.pdf
+     2867332  888_2015.pdf
+     1162937  889_2015.pdf
+     3668021  890_2015.pdf
+     1324630  891_Espantalobos_2015.pdf
+     1574764  892_Darreres intervencions arqueològiques LaDraga_2015.pdf
+      384220  893_Dating  Iron  Age  goldwork_2015.pdf
+     6147875  895_CerroSanJuan_2015.pdf
+     2263869  897_Linares_Mora_DolmenSoto_2015.pdf
+    16515239  898_Yacimiento de Santa Comba _2015.pdf
+     4061527  899_CamaraSerrano_MegalitismoAndalucia_2015.pdf
+    49914540  901_CeramicaIncisoImpresa_2015.pdf
+    14687490  902_Ventosiños_2015.pdf
+      959054  903_La_cronologia_absoluta_de_la_mineria_2015.pdf
+    36628805  904_SalvadorPardo_2015.pdf
+      797662  905_López Quintana_et_al_2015.pdf
+     6216904  906_PrimeraExplotacionMinera_2015.pdf
+     1060296  907_RAFEL_ROSILLO_ANTONI_PALOMO_JOSEP_TARRUS_2015.pdf
+    12358388  908_AllieseetalBSPF_2015.pdf
+     3260063  909_Lopez-Doriga_2015.pdf
+     1120293  910_YacimientoBasagin_2015.pdf
+     3263600  911_Mesolitico_neolitico_antigo_2015.pdf
+      904374  912_TerrazasManzanares_2015.pdf
+     2526655  913_Aguileraetal_2015.pdf
+     5901380  914_GonalveseSousa-CasasNovas_2015.pdf
+      512506  916_Pautas_funerarias_y_demograficas_2015.pdf
+    48079884  917_LaBastida_2015.pdf
+    10504840  918_Dialnet-PuntualizacionesSobreElTransitoVIVMilenioCalA_2015.pdf
+     4993126  919_JuanGibaja_2015.pdf
+     5581499  921_CelisSanchezMuozVillarejo-2015-Veinteaosdeinvestigaciones.pdf
+      856152  922_Meadows_Huels_Schneider_2015.pdf
+     2362389  923_Zooarqueologia_Almeida_N._Saladie_P._Oosterbeek_L._2015.pdf
+     9565876  924_EbroValley_2016.pdf
+     6938333  925_ComunityinLife_2016.pdf
+      879733  926_PedroTereso_2016.pdf
+     1080844  927_ValenzuelaLamas_2016.pdf
+     3961642  929_Hernandez-Perez_etal_Cabezo-Redondo_2016.pdf
+     5604993  930_Clemente-et-al_coro-trasito_2016.pdf
+      873188  931_PaisajesPastorales_2016.pdf
+     2185851  932_distribution-and-chronological-framework-for-iberian-variscite-mining-and-consumption-at-pico-centeno-encinasola-spain_2016.pdf
+      808655  933_earliest-evidence-of-neolithic-collective-burials-from-eastern-iberia-radiocarbon-dating-at-the-archaeological-site-of-les-llometes-alicante-spain_2016.pdf
+     7685709  934_AbrigoEsplugon_2016.pdf
+    11914960  935_Acequion_2016.pdf
+     3942858  936_BronceFinal_2016.pdf
+      998818  937_CromlechTumular_Mujika et al_Munibe_2016.pdf
+     2976120  938_YacimientoDevesa_2016.pdf
+     3473631  940_EnterramientosNeolitico_2016.pdf
+     1952253  941_EnterramientosAltoAragon_2016.pdf
+    11112244  942_IndustriaLitica_2016.pdf
+     3350620  943_DolmenHuesera_FernandezEraso_2016.pdf
+     1464621  944_CermicaElPortalon_2016.pdf
+     1330368  945_ColonizacionFenicia_LopezCastro_2016.pdf
+     1196986  946_mupreva194_mupreva153_2016.pdf
+     1249928  947_Baylissetal2016Montelirio.pdf
+      684665  948_PeterSmith_2016.pdf
+     3999003  949_DidacRoman_2016.pdf
+      744885  950_LourdesMontes_2016.pdf
+     1655764  951_CamaraSerrano_MontefrioAsentamiento_2016.pdf
+     5732865  953_Landscape_resources_and_people_during_2016.pdf
+      578240  954_marine-radiocarbon-reservoir-effect-in-late-pleistocene-and-early-holocene-coastal-waters-off-northern-iberia_2016.pdf
+     1271502  955_VelascoVazquz_2016.pdf
+     4480881  956_NotasSobreLaFaseSotoFormativoEnElPobladoDeLosCuest_2016.pdf
+    22138000  957_RitaPeyroteo_2016.pdf
+     2620613  958_VILLALOBOSGARCAyODRIOZOLA2016.OrganizingtheProductionofVariscitePersonalOrnamentsinLaterPrehistoricIberiaTheMinesofAlisteandtheProductionSitesofQuiruelasde.pdf
+     4668964  960_OsPrimeirosEnterramentosSidericosConhecidosNaMarge_2016.pdf
+     2490194  961_CarlosOdriozola_2016.pdf
+      954429  962_Dialnet-PrimerosDatosSobreElAsentamientoDelHierroAntiguo_2016.pdf
+     1163525  963_MolinaGonzalez_AltiplanosGranadinosDieta_2016.pdf
+     1156049  964_Rosser_Soler_Propuesta-de-fases-cronologicas-para-el-asentamiento-neolitico-del-Tossal-de-les-Basses_2016.pdf
+     1033305  965_XavierOms_2016.pdf
+      790088  966_JesusTapia_2016.pdf
+     2041592  967_PrietoMartinez_2016.pdf
+     1266547  968_Liesau2016UISPPivories_2016.pdf
+     1278749  969_PatriciaSaragoça_2016.pdf
+     6599741  970_NeolothicNecropolis_2016.pdf
+      794170  971_agriculture-in-south-western-europe-new-isotopic-insights-from-portugals-atlantic-coast_2016.pdf
+     1982594  972_TossaldelaVila_2016.pdf
+    15857425  973_Isotope_2017.pdf
+     1968263  975_AcronologiaderadiocarbonoparaaIdadedoFerroOrientalizantenoterritrioportugus_2016.pdf
+      201072  977_UnexpectedCase_2017.pdf
+    14259116  978_BobilaMadurell_2017.pdf
+     2279099  981_LpezCastroMartnezMoyayPardoCortijoRiquelmeAlicante_2017.pdf
+      592263  982_Cronometria_2016.pdf
+     1626462  983_Inhumacion_2017.pdf
+    12355500  984_DemografiayPoblamiento_2016.pdf
+      455693  985_DinamicaUso_2016.pdf
+        4096  geojson

@@ -1,0 +1,22 @@
+# Model manifest - idearq-rag evaluation environment
+# Generated: 2026-12-02T17:20:40
+# Source: ollama/models/manifests (private store, 88 GB, NOT in git)
+# Rebuild: ollama pull <name>
+# Format: name | total_MB | [mediaType digest ... for config+gguf layers]
+# Total models: 8
+
+hf.co/unsloth/Llama-3.2-3B-Instruct-GGUF:Q8_0 | 3421.9 MB
+
+hf.co/unsloth/Muse-Glimmer-30B-GGUF:UD-Q4_K_XL | 19727.4 MB
+
+hf.co/unsloth/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF:UD-Q4_K_M | 25266.3 MB
+
+hf.co/unsloth/Phi-4-mini-instruct-GGUF:Q8_0 | 4084.6 MB
+
+hf.co/unsloth/Qwen3-14B-GGUF:Q6_K | 12121.9 MB
+
+hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q8_0 | 4280.4 MB
+
+hf.co/unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M | 17395.6 MB
+
+hf.co/unsloth/gemma-4-12B-it-qat-GGUF:UD-Q4_K_XL | 6891.5 MB
