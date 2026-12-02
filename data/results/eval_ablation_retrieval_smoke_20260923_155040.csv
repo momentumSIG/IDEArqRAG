@@ -1,0 +1,89 @@
+strategy,question,ground_truth,tipo,idioma,answer,n_docs,latency_retrieval_s,latency_gen_s,filenames,context_chars,faithfulness,context_precision,context_recall,answer_correctness
+vector,In what year did the Siret brothers excavate the La Bastida de Totana site?,En 1886.,simple,en,"La documentación disponible no proporciona una fecha exacta de la excavación de La Bastida por parte de los hermanos Siret, aunque se indica que las excavaciones tuvieron lugar en el año **1886**. Esta fecha se deriva de la referencia en el contexto: ""Es probable que la excavación de La Bastida se simultanease en parte con la de Las Anchuras, yacimiento al que los Siret concedieron mayor relevancia pese a la ausencia de registro funerario. Es probable que en 1886 se inspeccionase también el vecino cabezo de Juan Clímaco, quedando para 1891 la exploración de otros yacimientos peor conocidos del entorno de Totana"".
+
+Además, el contexto menciona que ""los Siret excavaron en Totana varios años después de hacerlo en 1886 en La Bastida y Las Anchuras"", lo que confirma que 1886 es el año clave de la primera campaña de excavación en La Bastida.
+
+Por lo tanto, la excavación de La Bastida por parte de los hermanos Siret se llevó a cabo en **1886**.
+
+**Fuente:** Contexto (sección 108 y 46), referencias a la inspección en 1886 y al contexto de las actividades en Totana.",10,12.229281187057495,4511.0201914310455,917_LaBastida_2015.pdf;917_LaBastida_2015.pdf;917_LaBastida_2015.pdf;917_LaBastida_2015.pdf;917_LaBastida_2015.pdf;917_LaBastida_2015.pdf;917_LaBastida_2015.pdf;917_LaBastida_2015.pdf;917_LaBastida_2015.pdf;917_LaBastida_2015.pdf,17140,,,,
+vector,"Which Chalcolithic site is the furthest from the city of Jaén, in the province of Jaén?","The Eras del Alcázar site, situated about 50 km from the city of Jaén.",simple,en,Error: peer closed connection without sending complete message body (incomplete chunked read),0,0.0,0.0,,0,,,,
+vector,"Emergency excavations carried out by the Regional Government of Andalusia in the province of Almería, published in 2001 — which sites?","A site on Avenida Pablo Iglesias at the corner of A Rafaela Jiménez, a site on Calle La Central in Villaricos (Cuevas de Almanzora) and on Calle Castillejo (Gádor, Almería).",simple,en,"Error: Query call with protocol GRPC search failed with message The request to Weaviate failed after 5 retries. Details: <_InactiveRpcError of RPC that terminated with:
+	status = StatusCode.UNAVAILABLE
+	details = ""failed to connect to all addresses; last error: UNKNOWN: ipv4:10.120.201.1:50051: Failed to connect to remote host: connect: Connection refused (111)""
+	debug_error_string = ""UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:""failed to connect to all addresses; last error: UNKNOWN: ipv4:10.120.201.1:50051: Failed to connect to remote host: connect: Connection refused (111)""}""
+>.",0,0.0,0.0,,0,,,,
+hybrid_0.3,In what year did the Siret brothers excavate the La Bastida de Totana site?,En 1886.,simple,en,"Error: Query call with protocol GRPC search failed with message The request to Weaviate failed after 5 retries. Details: <_InactiveRpcError of RPC that terminated with:
+	status = StatusCode.UNAVAILABLE
+	details = ""failed to connect to all addresses; last error: UNKNOWN: ipv4:10.120.201.1:50051: Failed to connect to remote host: connect: Connection refused (111)""
+	debug_error_string = ""UNKNOWN:Error received from peer  {grpc_message:""failed to connect to all addresses; last error: UNKNOWN: ipv4:10.120.201.1:50051: Failed to connect to remote host: connect: Connection refused (111)"", grpc_status:14}""
+>.",0,0.0,0.0,,0,,,,
+hybrid_0.3,"Which Chalcolithic site is the furthest from the city of Jaén, in the province of Jaén?","The Eras del Alcázar site, situated about 50 km from the city of Jaén.",simple,en,"Error: Query call with protocol GRPC search failed with message The request to Weaviate failed after 5 retries. Details: <_InactiveRpcError of RPC that terminated with:
+	status = StatusCode.UNAVAILABLE
+	details = ""failed to connect to all addresses; last error: UNKNOWN: ipv4:10.120.201.1:50051: Failed to connect to remote host: connect: Connection refused (111)""
+	debug_error_string = ""UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:""failed to connect to all addresses; last error: UNKNOWN: ipv4:10.120.201.1:50051: Failed to connect to remote host: connect: Connection refused (111)""}""
+>.",0,0.0,0.0,,0,,,,
+hybrid_0.3,"Emergency excavations carried out by the Regional Government of Andalusia in the province of Almería, published in 2001 — which sites?","A site on Avenida Pablo Iglesias at the corner of A Rafaela Jiménez, a site on Calle La Central in Villaricos (Cuevas de Almanzora) and on Calle Castillejo (Gádor, Almería).",simple,en,"Error: Query call with protocol GRPC search failed with message The request to Weaviate failed after 5 retries. Details: <_InactiveRpcError of RPC that terminated with:
+	status = StatusCode.UNAVAILABLE
+	details = ""failed to connect to all addresses; last error: UNKNOWN: ipv4:10.120.201.1:50051: Failed to connect to remote host: connect: Connection refused (111)""
+	debug_error_string = ""UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:""failed to connect to all addresses; last error: UNKNOWN: ipv4:10.120.201.1:50051: Failed to connect to remote host: connect: Connection refused (111)""}""
+>.",0,0.0,0.0,,0,,,,
+hybrid_0.5,In what year did the Siret brothers excavate the La Bastida de Totana site?,En 1886.,simple,en,"Error: Query call with protocol GRPC search failed with message The request to Weaviate failed after 5 retries. Details: <_InactiveRpcError of RPC that terminated with:
+	status = StatusCode.UNAVAILABLE
+	details = ""failed to connect to all addresses; last error: UNKNOWN: ipv4:10.120.201.1:50051: Failed to connect to remote host: connect: Connection refused (111)""
+	debug_error_string = ""UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:""failed to connect to all addresses; last error: UNKNOWN: ipv4:10.120.201.1:50051: Failed to connect to remote host: connect: Connection refused (111)""}""
+>.",0,0.0,0.0,,0,,,,
+hybrid_0.5,"Which Chalcolithic site is the furthest from the city of Jaén, in the province of Jaén?","The Eras del Alcázar site, situated about 50 km from the city of Jaén.",simple,en,"Error: Query call with protocol GRPC search failed with message The request to Weaviate failed after 5 retries. Details: <_InactiveRpcError of RPC that terminated with:
+	status = StatusCode.UNAVAILABLE
+	details = ""failed to connect to all addresses; last error: UNKNOWN: ipv4:10.120.201.1:50051: Failed to connect to remote host: connect: Connection refused (111)""
+	debug_error_string = ""UNKNOWN:Error received from peer  {grpc_message:""failed to connect to all addresses; last error: UNKNOWN: ipv4:10.120.201.1:50051: Failed to connect to remote host: connect: Connection refused (111)"", grpc_status:14}""
+>.",0,0.0,0.0,,0,,,,
+hybrid_0.5,"Emergency excavations carried out by the Regional Government of Andalusia in the province of Almería, published in 2001 — which sites?","A site on Avenida Pablo Iglesias at the corner of A Rafaela Jiménez, a site on Calle La Central in Villaricos (Cuevas de Almanzora) and on Calle Castillejo (Gádor, Almería).",simple,en,"Error: Query call with protocol GRPC search failed with message The request to Weaviate failed after 5 retries. Details: <_InactiveRpcError of RPC that terminated with:
+	status = StatusCode.UNAVAILABLE
+	details = ""failed to connect to all addresses; last error: UNKNOWN: ipv4:10.120.201.1:50051: Failed to connect to remote host: connect: Connection refused (111)""
+	debug_error_string = ""UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:""failed to connect to all addresses; last error: UNKNOWN: ipv4:10.120.201.1:50051: Failed to connect to remote host: connect: Connection refused (111)""}""
+>.",0,0.0,0.0,,0,,,,
+hybrid_0.7,In what year did the Siret brothers excavate the La Bastida de Totana site?,En 1886.,simple,en,"Error: Query call with protocol GRPC search failed with message The request to Weaviate failed after 5 retries. Details: <_InactiveRpcError of RPC that terminated with:
+	status = StatusCode.UNAVAILABLE
+	details = ""failed to connect to all addresses; last error: UNKNOWN: ipv4:10.120.201.1:50051: Failed to connect to remote host: connect: Connection refused (111)""
+	debug_error_string = ""UNKNOWN:Error received from peer  {grpc_message:""failed to connect to all addresses; last error: UNKNOWN: ipv4:10.120.201.1:50051: Failed to connect to remote host: connect: Connection refused (111)"", grpc_status:14}""
+>.",0,0.0,0.0,,0,,,,
+hybrid_0.7,"Which Chalcolithic site is the furthest from the city of Jaén, in the province of Jaén?","The Eras del Alcázar site, situated about 50 km from the city of Jaén.",simple,en,"Error: Query call with protocol GRPC search failed with message The request to Weaviate failed after 5 retries. Details: <_InactiveRpcError of RPC that terminated with:
+	status = StatusCode.UNAVAILABLE
+	details = ""failed to connect to all addresses; last error: UNKNOWN: ipv4:10.120.201.1:50051: Failed to connect to remote host: connect: Connection refused (111)""
+	debug_error_string = ""UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:""failed to connect to all addresses; last error: UNKNOWN: ipv4:10.120.201.1:50051: Failed to connect to remote host: connect: Connection refused (111)""}""
+>.",0,0.0,0.0,,0,,,,
+hybrid_0.7,"Emergency excavations carried out by the Regional Government of Andalusia in the province of Almería, published in 2001 — which sites?","A site on Avenida Pablo Iglesias at the corner of A Rafaela Jiménez, a site on Calle La Central in Villaricos (Cuevas de Almanzora) and on Calle Castillejo (Gádor, Almería).",simple,en,"Error: Query call with protocol GRPC search failed with message The request to Weaviate failed after 5 retries. Details: <_InactiveRpcError of RPC that terminated with:
+	status = StatusCode.UNAVAILABLE
+	details = ""failed to connect to all addresses; last error: UNKNOWN: ipv4:10.120.201.1:50051: Failed to connect to remote host: connect: Connection refused (111)""
+	debug_error_string = ""UNKNOWN:Error received from peer  {grpc_message:""failed to connect to all addresses; last error: UNKNOWN: ipv4:10.120.201.1:50051: Failed to connect to remote host: connect: Connection refused (111)"", grpc_status:14}""
+>.",0,0.0,0.0,,0,,,,
+mq_vector,In what year did the Siret brothers excavate the La Bastida de Totana site?,En 1886.,simple,en,"Error: Query call with protocol GRPC search failed with message The request to Weaviate failed after 5 retries. Details: <_InactiveRpcError of RPC that terminated with:
+	status = StatusCode.UNAVAILABLE
+	details = ""failed to connect to all addresses; last error: UNKNOWN: ipv4:10.120.201.1:50051: Failed to connect to remote host: connect: Connection refused (111)""
+	debug_error_string = ""UNKNOWN:Error received from peer  {grpc_message:""failed to connect to all addresses; last error: UNKNOWN: ipv4:10.120.201.1:50051: Failed to connect to remote host: connect: Connection refused (111)"", grpc_status:14}""
+>.",0,0.0,0.0,,0,,,,
+mq_vector,"Which Chalcolithic site is the furthest from the city of Jaén, in the province of Jaén?","The Eras del Alcázar site, situated about 50 km from the city of Jaén.",simple,en,"Error: Query call with protocol GRPC search failed with message The request to Weaviate failed after 5 retries. Details: <_InactiveRpcError of RPC that terminated with:
+	status = StatusCode.UNAVAILABLE
+	details = ""failed to connect to all addresses; last error: UNKNOWN: ipv4:10.120.201.1:50051: Failed to connect to remote host: connect: Connection refused (111)""
+	debug_error_string = ""UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:""failed to connect to all addresses; last error: UNKNOWN: ipv4:10.120.201.1:50051: Failed to connect to remote host: connect: Connection refused (111)""}""
+>.",0,0.0,0.0,,0,,,,
+mq_vector,"Emergency excavations carried out by the Regional Government of Andalusia in the province of Almería, published in 2001 — which sites?","A site on Avenida Pablo Iglesias at the corner of A Rafaela Jiménez, a site on Calle La Central in Villaricos (Cuevas de Almanzora) and on Calle Castillejo (Gádor, Almería).",simple,en,"Error: Query call with protocol GRPC search failed with message The request to Weaviate failed after 5 retries. Details: <_InactiveRpcError of RPC that terminated with:
+	status = StatusCode.UNAVAILABLE
+	details = ""failed to connect to all addresses; last error: UNKNOWN: ipv4:10.120.201.1:50051: Failed to connect to remote host: connect: Connection refused (111)""
+	debug_error_string = ""UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:""failed to connect to all addresses; last error: UNKNOWN: ipv4:10.120.201.1:50051: Failed to connect to remote host: connect: Connection refused (111)""}""
+>.",0,0.0,0.0,,0,,,,
+mq_hybrid_0.5,In what year did the Siret brothers excavate the La Bastida de Totana site?,En 1886.,simple,en,"Error: Query call with protocol GRPC search failed with message The request to Weaviate failed after 5 retries. Details: <_InactiveRpcError of RPC that terminated with:
+	status = StatusCode.UNAVAILABLE
+	details = ""failed to connect to all addresses; last error: UNKNOWN: ipv4:10.120.201.1:50051: Failed to connect to remote host: connect: Connection refused (111)""
+	debug_error_string = ""UNKNOWN:Error received from peer  {grpc_message:""failed to connect to all addresses; last error: UNKNOWN: ipv4:10.120.201.1:50051: Failed to connect to remote host: connect: Connection refused (111)"", grpc_status:14}""
+>.",0,0.0,0.0,,0,,,,
+mq_hybrid_0.5,"Which Chalcolithic site is the furthest from the city of Jaén, in the province of Jaén?","The Eras del Alcázar site, situated about 50 km from the city of Jaén.",simple,en,"Error: Query call with protocol GRPC search failed with message The request to Weaviate failed after 5 retries. Details: <_InactiveRpcError of RPC that terminated with:
+	status = StatusCode.UNAVAILABLE
+	details = ""failed to connect to all addresses; last error: UNKNOWN: ipv4:10.120.201.1:50051: Failed to connect to remote host: connect: Connection refused (111)""
+	debug_error_string = ""UNKNOWN:Error received from peer  {grpc_status:14, grpc_message:""failed to connect to all addresses; last error: UNKNOWN: ipv4:10.120.201.1:50051: Failed to connect to remote host: connect: Connection refused (111)""}""
+>.",0,0.0,0.0,,0,,,,
+mq_hybrid_0.5,"Emergency excavations carried out by the Regional Government of Andalusia in the province of Almería, published in 2001 — which sites?","A site on Avenida Pablo Iglesias at the corner of A Rafaela Jiménez, a site on Calle La Central in Villaricos (Cuevas de Almanzora) and on Calle Castillejo (Gádor, Almería).",simple,en,"Error: Query call with protocol GRPC search failed with message The request to Weaviate failed after 5 retries. Details: <_InactiveRpcError of RPC that terminated with:
+	status = StatusCode.UNAVAILABLE
+	details = ""failed to connect to all addresses; last error: UNKNOWN: ipv4:10.120.201.1:50051: Failed to connect to remote host: connect: Connection refused (111)""
+	debug_error_string = ""UNKNOWN:Error received from peer  {grpc_message:""failed to connect to all addresses; last error: UNKNOWN: ipv4:10.120.201.1:50051: Failed to connect to remote host: connect: Connection refused (111)"", grpc_status:14}""
+>.",0,0.0,0.0,,0,,,,

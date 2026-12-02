@@ -1,0 +1,89 @@
+strategy,question,ground_truth,tipo,idioma,answer,n_docs,latency_retrieval_s,latency_gen_s,filenames,context_chars,graph_context,route,yacimiento_ids,faithfulness,context_precision,context_recall,answer_correctness,prompt_tokens_gen,completion_tokens_gen,prompt_tokens_judge,completion_tokens_judge,total_tokens
+vector,In what year did the Siret brothers excavate the La Bastida de Totana site?,En 1886.,simple,en,"La información proporcionada en el contexto no especifica un año único en el que los hermanos Siret realizaron las excavaciones en La Bastida de Totana. Sin embargo, se menciona claramente que las excavaciones en La Bastida tuvieron lugar en **1886**, como se indica en múltiples referencias del texto:
+
+- ""Es muy probable que la excavación de La Bastida se simultanease en parte con la de Las Anchuras, yacimiento al que los Siret concedieron mayor relevancia pese a la ausencia de registro funerario. Es probable que en 1886 se inspeccionase también el vecino cabezo de Juan Clímaco..."" (Contexto).
+
+Además, se afirma que ""Los Siret excavaron en Totana varios años después de hacerlo en 1886 en La Bastida y Las Anchuras"" (Contexto 557), lo que confirma que **1886** es el año de las primeras excavaciones en La Bastida por parte de los hermanos Siret.
+
+Por tanto, la respuesta técnica es:
+
+**Los hermanos Siret excavaron el yacimiento de La Bastida en Totana en 1886.**",10,0.0450441837310791,92.65919995307922,917_LaBastida_2015.pdf;917_LaBastida_2015.pdf;917_LaBastida_2015.pdf;917_LaBastida_2015.pdf;917_LaBastida_2015.pdf;917_LaBastida_2015.pdf;917_LaBastida_2015.pdf;917_LaBastida_2015.pdf;917_LaBastida_2015.pdf;917_LaBastida_2015.pdf,17936,True,topk,,0.6,0.42063492062089947,1.0,0.47263760187202414,,,,,
+vector,"Which Chalcolithic site is the furthest from the city of Jaén, in the province of Jaén?","The Eras del Alcázar site, situated about 50 km from the city of Jaén.",simple,en,"No hay información suficiente en el contexto para determinar cuál es el yacimiento calcolítico más alejado de la ciudad de Jaén en la provincia de Jaén. Aunque el contexto menciona varios yacimientos calcolíticos en la región (como Valencina de la Concepción, Venta del Rapa, Cerro de los Vientos y otros en el Alto Guadalquivir), no proporciona datos de latitud, longitud ni distancias geográficas respecto a Jaén para permitir un cálculo o comparación de proximidad. Por tanto, no se puede identificar el sitio más alejado con base en la información disponible.",10,0.10910248756408691,96.00973844528198,1048_Isotopic_evidence_mobility_large_scale_DIAZZORITA_Marta_2018.pdf;984_DemografiayPoblamiento_2016.pdf;1135_Poblado_2021.pdf;1151_Cerámica roja_2022.pdf;1102_Cerro de los vientos_2020.pdf;1102_Cerro de los vientos_2020.pdf;858_2014.pdf;655_2008.pdf;1135_Poblado_2021.pdf;1113_mobility across the pre pyrenean_2020.pdf,18761,True,topk,,0.75,,0.0,0.5939279555940598,,,,,
+vector,"Emergency excavations carried out by the Regional Government of Andalusia in the province of Almería, published in 2001 — which sites?A site on Avenida Pablo Iglesias at the corner of A Rafaela Jiménez, a site on Calle La Central in Villaricos (Cuevas de Almanzora) and on Calle Castillejo (Gádor, Almería).",483_2001_error.pdf,en,1,"No hay información suficiente en el contexto para identificar los sitios de excavaciones de urgencia llevadas a cabo por el Gobierno Regional de Andalucía en la provincia de Almería y publicados en 2001. Aunque el contexto menciona múltiples intervenciones arqueológicas de urgencia en Almería (como en Cabecico de Parrá, Puerta Purcena, Calles Liceo-Posada del Mar, Villaricos, Makael Viejo, etc.), no se especifica que estas excavaciones hayan sido publicadas en 2001 ni se relaciona explícitamente la fecha de publicación con dichas intervenciones. Además, el texto proporcionado no menciona el sitio de Avenida Pablo Iglesias y la esquina de A Rafaela Jiménez, ni Calle La Central en Villaricos ni Calle Castillejo en Gádor como sitios objeto de excavaciones de urgencia publicadas en ese año.
+
+Por lo tanto, no se puede afirmar con precisión técnica que dichos sitios sean parte de las excavaciones de urgencia publicadas en 2001, ni se puede confirmar su relación con el contexto proporcionado.
+
+**Respuesta final:** No hay información suficiente en el contexto.",10,0.13695216178894043,110.67204594612122,675_2008.pdf;654_2008.pdf;483_2001_error.pdf;655_2008.pdf;1049_La_cosecha_de_El_Garcel_Antas_Almeria_estructuras_2018.pdf;591_2005.pdf;819_2013.pdf;1068_Analisis estadistico dataciones_2019.pdf;655_2008.pdf;672_2008.pdf,16022,True,topk,,1.0,0.0,0.0,0.057526875761419766,,,,,
+mq_hybrid_0.5,In what year did the Siret brothers excavate the La Bastida de Totana site?,En 1886.,simple,en,"Los hermanos Siret realizaron las excavaciones en La Bastida de Totana en **1886**, según se indica en el contexto proporcionado. Esta fecha se menciona explícitamente en múltiples referencias, como en la línea: *""en 1886 se inspeccionase también el vecino cabezo de Juan Clímaco, quedando para 1891 la exploración de otros yacimientos...""*, y en el análisis de las actividades de Siret y Flores en La Bastida, donde se señala que *""Siret y Flores excavaron en Totana varios años después de hacerlo en 1886 en La Bastida y Las Anchuras""*. Además, el contexto destaca que la excavación de La Bastida tuvo lugar en el marco de una campaña de trabajo que incluyó también las excavaciones en Las Anchuras, y que los Siret dedicaron atención específica a este yacimiento en 1886, aunque no se publicaron ilustraciones ni detalles extensos en sus obras monumentales.
+
+Por tanto, la fecha clave de las excavaciones en La Bastida por parte de los hermanos Siret es **1886**.
+
+**Respuesta técnica: 1886**.",10,59.998127698898315,148.31534147262573,917_LaBastida_2015.pdf;917_LaBastida_2015.pdf;917_LaBastida_2015.pdf;917_LaBastida_2015.pdf;917_LaBastida_2015.pdf;917_LaBastida_2015.pdf;917_LaBastida_2015.pdf;917_LaBastida_2015.pdf;917_LaBastida_2015.pdf;917_LaBastida_2015.pdf,18240,True,topk,,0.14285714285714285,0.24285714284499998,1.0,0.7983127982779307,,,,,
+mq_hybrid_0.5,"Which Chalcolithic site is the furthest from the city of Jaén, in the province of Jaén?","The Eras del Alcázar site, situated about 50 km from the city of Jaén.",simple,en,"La pregunta se refiere a identificar el **yacimiento de la Edad del Cobre (Chalcolítico)** que esté **más alejado** de la ciudad de Jaén, en la provincia de Jaén.
+
+De los yacimientos proporcionados en el contexto:
+
+- **Cerro de la Horca**:  
+  - Ubicación: La Guardia de Jaén (Jaén, ES)  
+  - Tipo: Poblado/Asentamiento (Edad del Bronce)  
+  - Dataciones: Ua21803 3676±30 B.P. (AMS)  
+  - Coordenadas: lat=37.77410, lon=-3.72672  
+
+- **Grañena Baja**:  
+  - Ubicación: Jaén (Jaén, ES)  
+  - Tipo: Yacimiento negativo / Campo de hoyos (Neolítico)  
+  - Dataciones: CNA2897 5614±36 B.P. y Beta459523 5610±30 B.P. (AMS)  
+  - Coordenadas: lat=37.87295, lon=-3.77317  
+
+**Análisis geográfico y cálculo de distancia euclidiana:**
+
+Ambos yacimientos están en la provincia de Jaén, pero el **Cerro de la Horca** está en **La Guardia de Jaén**, y **Grañena Baja** está en **Jaén**, sin especificar el municipio, pero con coordenadas cercanas.
+
+Se calcula la distancia euclidiana entre los puntos en kilómetros, usando la fórmula:
+
+\[
+d = \sqrt{(\Delta \text{lat})^2 + (\Delta \text{lon})^2} \times 111.32 \quad \text{(aproximación para km, considerando latitud)}
+\]
+
+Donde:
+- \(\Delta \text{lat} = |37.87295 - 37.77410| = 0.09885^\circ\)
+- \(\Delta \text{lon} = |-3.77317 - (-3.72672)| = 0.04645^\circ\)
+
+\[
+d = \sqrt{(0.09885)^2 + (0.04645)^2} \times 111.32
+\]
+\[
+= \sqrt{0.009771 + 0.002158} \times 111.32
+\]
+\[
+= \sqrt{0.011929} \times 111.32
+\]
+\[
+= 0.1092 \times 111.32 \approx 12.16 \text{ km}
+\]
+
+Por lo tanto, **la distancia entre Grañena Baja y Cerro de la Horca es aproximadamente 12.16 km**.
+
+**¿Qué yacimiento es de Edad del Cobre (Chalcolítico)?**
+
+- El **Cerro de la Horca** se describe como un **poblado de la Edad del Bronce** (3676±30 B.P.), no de la Edad del Cobre.
+- El **Grañena Baja** se clasifica como **yacimiento neolítico**, no chalcolítico.
+
+**No hay en el contexto ningún yacimiento de Edad del Cobre (Chalcolítico) con datos geográficos y cronológicos claros.**
+
+Aunque el artículo sobre ""Venta del Rapa"" menciona un **poblado calcolítico** (Copper Age), su ubicación es en **Mancha Real, Jaén**, y no se proporcionan coordenadas exactas en el contexto. Aunque está en la provincia de Jaén, **no se incluyen coordenadas para poder calcular distancia** y, además, no se especifica si se trata de un yacimiento del Chalcolítico en el contexto de la pregunta.
+
+**Conclusión técnica:**
+
+No hay un yacimiento de **Edad del Cobre (Chalcolítico)** listado en el contexto con coordenadas geográficas suficientes para calcular su distancia a Jaén. El único yacimiento de la Edad del Bronce (Cerro de la Horca) y el neolítico (Grañena Baja) están en Jaén, y ninguno es de la Edad del Cobre.
+
+Por tanto, **no hay información suficiente en el contexto para identificar un yacimiento de Chalcolítico ubicado en la provincia de Jaén y cuya distancia a la ciudad de Jaén pueda calcularse.**
+
+👉 **Respuesta final:**
+
+No hay información suficiente en el contexto para identificar un yacimiento de la Edad del Cobre (Chalcolítico) en la provincia de Jaén y evaluar su distancia a la ciudad de Jaén. Los yacimientos mencionados (Cerro de la Horca y Grañena Baja) corresponden a la Edad del Bronce y al Neolítico, respectivamente, y no se proporcionan datos de Chalcolítico con coordenadas geográficas para realizar un cálculo de distancia.",10,54.479798793792725,220.27794337272644,c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;984_DemografiayPoblamiento_2016.pdf;c14_v2.geojson;858_2014.pdf;1048_Isotopic_evidence_mobility_large_scale_DIAZZORITA_Marta_2018.pdf;936_BronceFinal_2016.pdf;446_2000.pdf;895_CerroSanJuan_2015.pdf,14342,True,topk,,0.6666666666666666,0.0,0.0,0.09675556186183593,,,,,
+mq_hybrid_0.5,"Emergency excavations carried out by the Regional Government of Andalusia in the province of Almería, published in 2001 — which sites?A site on Avenida Pablo Iglesias at the corner of A Rafaela Jiménez, a site on Calle La Central in Villaricos (Cuevas de Almanzora) and on Calle Castillejo (Gádor, Almería).",483_2001_error.pdf,en,1,"No hay información suficiente en el contexto para identificar con precisión los yacimientos de excavaciones de urgencia llevadas a cabo por el Gobierno Regional de Andalucía en la provincia de Almería y publicados en 2001. Aunque el contexto menciona diversas intervenciones arqueológicas de urgencia en Almería (como en Cabecico de Parra, Puerta Purcena, Calles Liceo-Posada del Mar, Villaricos, Macea Viejo), no se proporciona ninguna referencia explícita a una publicación específica de ese año que vincule estos yacimientos a una ordenanza o informe oficial del gobierno regional publicado en 2001. Además, la ubicación mencionada en la pregunta —Avenida Pablo Iglesias, Calle La Central en Villaricos y Calle Castillejo en Gádor— no está respaldada por datos geográficos, cronológicos o bibliográficos claros en el texto proporcionado.
+
+Por lo tanto, **no se puede confirmar ni sintetizar con base técnica los sitios específicos de excavaciones de urgencia publicados en 2001 por el Gobierno Regional de Andalucía en Almería**. La información requerida no está presente ni respaldada en los contextos proporcionados.
+
+**Respuesta final:** No hay información suficiente en el contexto.",10,19.598063468933105,138.95284700393677,483_2001_error.pdf;1049_La_cosecha_de_El_Garcel_Antas_Almeria_estructuras_2018.pdf;655_2008.pdf;655_2008.pdf;655_2008.pdf;819_2013.pdf;654_2008.pdf;777_2011.pdf;675_2008.pdf;742_2010_Texto del artículo-189-1-10-20100719.pdf,20850,True,topk,,0.8571428571428571,0.0,0.0,0.05065071475776068,,,,,

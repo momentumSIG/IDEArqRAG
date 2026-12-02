@@ -1,0 +1,70 @@
+strategy,question,ground_truth,tipo,idioma,answer,n_docs,latency_retrieval_s,latency_gen_s,filenames,context_chars,graph_context,faithfulness,context_precision,context_recall,answer_correctness,prompt_tokens_gen,completion_tokens_gen,prompt_tokens_judge,completion_tokens_judge,total_tokens
+vector,"Which Chalcolithic site is the furthest from the city of Jaén, in the province of Jaén?","The Eras del Alcázar site, situated about 50 km from the city of Jaén.",simple,en,"No hay información suficiente en el contexto para determinar cuál es el yacimiento calcolítico más alejado de la ciudad de Jaén en la provincia de Jaén. Aunque el contexto menciona varios yacimientos calcolíticos en la región, como Valencina de la Concepción, Venta del Rapa (en Mancha Real) y el Cerro de los Vientos (en Puente del Obispo), no proporciona coordenadas geográficas (latitud y longitud) ni distancias respecto a Jaén. Por lo tanto, no se puede realizar un cálculo de distancia euclidiana ni identificar el sitio más alejado.  
+
+Los datos disponibles son descriptivos y cronológicos, pero carecen de la información espacial necesaria para una comparación geográfica precisa.",10,0.5193955898284912,96.19939613342285,1048_Isotopic_evidence_mobility_large_scale_DIAZZORITA_Marta_2018.pdf;984_DemografiayPoblamiento_2016.pdf;1135_Poblado_2021.pdf;1151_Cerámica roja_2022.pdf;1102_Cerro de los vientos_2020.pdf;1102_Cerro de los vientos_2020.pdf;858_2014.pdf;655_2008.pdf;1135_Poblado_2021.pdf;1113_mobility across the pre pyrenean_2020.pdf,18761,True,1.0,0.0,0.0,0.1030063038794483,,,,,
+mq_hybrid_0.5,"Which Chalcolithic site is the furthest from the city of Jaén, in the province of Jaén?","The Eras del Alcázar site, situated about 50 km from the city of Jaén.",simple,en,"El yacimiento **Cerro de la Horca** es el más alejado de la ciudad de Jaén, en la provincia de Jaén, según las coordenadas proporcionadas.
+
+Se comparan las distancias euclidianas entre los yacimientos y el centro de Jaén. Para ello, se utilizan las coordenadas latitud y longitud, y se convierten los grados en kilómetros aproximados (1 grado de latitud ≈ 111 km; 1 grado de longitud ≈ 111 km × cos(latitud)).
+
+---
+
+**Coordenadas:**
+
+- **Cerro de la Horca**:  
+  Latitud = 37.77410° N  
+  Longitud = -3.72672° W  
+
+- **Grañena Baja**:  
+  Latitud = 37.87295° N  
+  Longitud = -3.77317° W  
+
+---
+
+**Cálculo de distancia euclidiana (en kilómetros)**:
+
+La distancia euclidiana entre dos puntos en el plano (en km) se calcula mediante:
+
+\[
+d = \sqrt{(\Delta \text{lat})^2 + (\Delta \text{lon})^2} \times 111 \times \cos(\text{latitud promedio en radianes})
+\]
+
+Pero como el cambio en latitud y longitud es pequeño (menos de 0.1°), y dado que el área está cerca del paralelo 37.8°N, se puede aproximar que 1 grado ≈ 111 km × cos(37.8°) ≈ 111 × 0.79 ≈ **87.7 km**.
+
+---
+
+**1. Entre Cerro de la Horca y Jaén (centro aproximado)**:
+
+- Centro de Jaén: lat ≈ 37.76°N, lon ≈ -3.73°W (aproximado por ubicación administrativa)
+
+- Δlat = |37.77410 - 37.76| = 0.0141°  
+- Δlon = |-3.72672 - (-3.73)| = 0.00328°  
+
+\[
+d_1 = \sqrt{(0.0141)^2 + (0.00328)^2} \times 87.7 \approx \sqrt{0.0001988 + 0.00001076} \times 87.7 \approx \sqrt{0.0002096} \times 87.7 \approx 0.01448 \times 87.7 \approx 1.27 \text{ km}
+\]
+
+---
+
+**2. Entre Grañena Baja y Jaén**:
+
+- Δlat = |37.87295 - 37.76| = 0.11295°  
+- Δlon = |-3.77317 - (-3.73)| = 0.04317°  
+
+\[
+d_2 = \sqrt{(0.11295)^2 + (0.04317)^2} \times 87.7 \approx \sqrt{0.01276 + 0.001865} \times 87.7 \approx \sqrt{0.014625} \times 87.7 \approx 0.1209 \times 87.7 \approx 10.62 \text{ km}
+\]
+
+---
+
+**Conclusión:**
+
+- Distancia de Cerro de la Horca a Jaén: **~1.27 km**  
+- Distancia de Grañena Baja a Jaén: **~10.62 km**
+
+Por tanto, **Grañena Baja** es el yacimiento más alejado de la ciudad de Jaén.
+
+---
+
+**Respuesta técnica final:**
+
+El yacimiento **Grañena Baja** es el más alejado de la ciudad de Jaén, en la provincia de Jaén, con una distancia estimada de aproximadamente **10.62 km** en comparación con Cerro de la Horca (1.27 km). Este cálculo se basa en coordenadas geográficas y distancia euclidiana transformada a kilómetros, utilizando una aproximación de escala de 87.7 km por grado (en latitud promedio). Los datos se derivan del contexto proporcionado, específicamente de las coordenadas de los yacimientos (Cerro de la Horca: lat=37.77410, lon=-3.72672; Grañena Baja: lat=37.87295, lon=-3.77317).",10,43.31220316886902,218.47366333007812,c14_v2.geojson;c14_v2.geojson;984_DemografiayPoblamiento_2016.pdf;c14_v2.geojson;858_2014.pdf;1048_Isotopic_evidence_mobility_large_scale_DIAZZORITA_Marta_2018.pdf;c14_v2.geojson;936_BronceFinal_2016.pdf;446_2000.pdf;895_CerroSanJuan_2015.pdf,14342,True,0.13636363636363635,0.0,0.0,0.0937090584240316,,,,,

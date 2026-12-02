@@ -1,0 +1,75 @@
+strategy,question,ground_truth,tipo,idioma,answer,n_docs,latency_retrieval_s,latency_gen_s,filenames,context_chars,graph_context,route,yacimiento_ids,faithfulness,context_precision,context_recall,answer_correctness,prompt_tokens_gen,completion_tokens_gen,prompt_tokens_judge,completion_tokens_judge,total_tokens,hit_at_k,reciprocal_rank,labelled,answer_pattern_ok,answer_gt_number_ratio
+vector,In what year did the Siret brothers excavate the La Bastida de Totana site?,En 1886.,simple,en,"La pregunta de si los hermanos Siret excavaron el yacimiento de La Bastida de Totana no puede responderse con una sola fecha precisa, ya que el contexto no proporciona una datación única para dicha actividad. Sin embargo, se puede establecer una cronología basada en las evidencias disponibles.
+
+Según el contexto, los hermanos Siret realizaron excavaciones en La Bastida **en 1886**, como se menciona en el texto:  
+> ""Es probable que la excavación de La Bastida se simultanease en parte con la de Las Anchuras, yacimiento al que los Siret concedieron mayor relevancia pese a la ausencia de registro funerario. Es probable que en 1886 se inspeccionase también el vecino cabezo de Juan Clímaco, quedando para 1891 la exploración de otros yacimientos peor conocidos del entorno de Totana.""
+
+Además, se afirma que la excavación de La Bastida fue un evento clave en la obra de los hermanos Siret, y que este yacimiento fue mencionado en su publicación *Les premiers Âges du Métal dans le sud-est de l’Espagne* (1887), lo que indica que las actividades de campo tuvieron lugar antes de esa fecha.
+
+Otro dato relevante es que, aunque el trabajo en La Bastida fue breve, los Siret regresaron a Totana en **1891**, cuando se realizaron nuevas exploraciones, y que en ese año se encontró un hacha de talón y anillas procedente de Totana (no de La Bastida en sí). Esto sugiere que la excavación original en 1886 fue la principal campaña de campo.
+
+Por tanto, la **fecha más probable** de las excavaciones de los hermanos Siret en La Bastida de Totana es:
+
+**1886**.
+
+Este año se apoya en la referencia directa del texto, que sitúa la inspección del cabezo de Juan Clímaco y la exploración paralela de La Bastida en ese año, y en el hecho de que la excavación fue suficientemente importante como para ser mencionada en su obra publicada en 1887.
+
+**Respuesta técnica:**  
+Los hermanos Siret excavaron el yacimiento de La Bastida en Totana en **1886**, como indica el texto (véase contexto: ""Es probable que en 1886 se inspeccionase también el vecino cabezo de Juan Clímaco, quedando para 1891 la exploración de otros yacimientos...""). Esta fecha se deriva de la referencia directa en el contexto y se apoya en el hecho de que la excavación fue incluida en su obra publicada en 1887.",10,0.04164481163024902,119.17052483558655,917_LaBastida_2015.pdf;917_LaBastida_2015.pdf;917_LaBastida_2015.pdf;917_LaBastida_2015.pdf;917_LaBastida_2015.pdf;917_LaBastida_2015.pdf;917_LaBastida_2015.pdf;917_LaBastida_2015.pdf;917_LaBastida_2015.pdf;917_LaBastida_2015.pdf,17936,True,topk,,0.9333333333333333,0.26785714284375,1.0,0.44501915548898263,,,,,,1.0,1.0,True,True,1.0
+vector,"Which Chalcolithic site is the furthest from the city of Jaén, in the province of Jaén?","The Eras del Alcázar site, situated about 50 km from the city of Jaén.",simple,en,"El yacimiento **Eras del Alcázar**, ubicado en Úbeda (Jaén, ES), es el más alejado de la ciudad de Jaén entre los yacimientos calcolíticos analizados.
+
+Para determinar esta afirmación, se han calculado las distancias desde cada yacimiento hasta Jaén, utilizando las coordenadas proporcionadas y convirtiéndolas en kilómetros mediante la aproximación de transformación de grados en kilómetros (1 grado de latitud ≈ 111 km, 1 grado de longitud ≈ 111 km × cos(latitud)).
+
+Las distancias a Jaén para cada yacimiento son:
+
+- **Eras del Alcázar** (Úbeda): 45.9 km  
+- **Albalate** (Porcuna): 39.1 km  
+- **Cerro de los Vientos** (Baeza): 27.7 km  
+- **Venta del Llano** (Mengíbar): 18.5 km  
+- **Venta del Rapa** (Mancha Real): 17.7 km  
+- **Marroquíes Bajos** (Jaén): 1.5 km  
+
+La distancia más grande es la de **Eras del Alcázar**, con **45.9 km**. Este valor es mayor que cualquier otra distancia registrada en los yacimientos del contexto.
+
+Aunque el yacimiento de Marroquíes Bajos está en Jaén, su ubicación en el centro de la provincia lo hace cercano, mientras que Eras del Alcázar se encuentra en Úbeda, que es la localidad más alejada de Jaén entre los yacimientos considerados.
+
+Por tanto, **Eras del Alcázar** es el yacimiento calcolítico más alejado de la ciudad de Jaén.
+
+**Fuente:** Datos de ubicación y distancias proporcionados en el contexto. La distancia se basa en cálculos directos a partir de coordenadas geográficas y valores de distancia a Jaén.",14,0.7103707790374756,175.59064269065857,c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;858_2014.pdf;1048_Isotopic_evidence_mobility_large_scale_DIAZZORITA_Marta_2018.pdf;984_DemografiayPoblamiento_2016.pdf;1135_Poblado_2021.pdf;1151_Cerámica roja_2022.pdf;1102_Cerro de los vientos_2020.pdf;1102_Cerro de los vientos_2020.pdf;655_2008.pdf,22525,True,filter:superlative_space,10013;10005;14379;14131;11761;10014,0.0,0.0,0.0,0.23272671654505098,,,,,,1.0,1.0,True,True,
+vector,"Emergency excavations carried out by the Regional Government of Andalusia in the province of Almería, published in 2001 — which sites?","A site on Avenida Pablo Iglesias at the corner of A Rafaela Jiménez, a site on Calle La Central in Villaricos (Cuevas de Almanzora) and on Calle Castillejo (Gádor, Almería).",simple,en,"No hay información suficiente en el contexto para identificar específicamente los yacimientos de excavaciones de urgencia realizadas por el Gobierno Regional de Andalucía en la provincia de Almería y publicados en 2001.
+
+Aunque el contexto menciona múltiples intervenciones arqueológicas de urgencia en Almería (como en Cabecico de Parra, en la necrópolis de Puerta Purchena, en Villaricos, en Macaél Viejo, o en el poblado de Zájara), todas estas publicaciones aparecen asociadas a campañas específicas entre 1988 y 1999, y no se especifica ninguna publicación en el año 2001 relacionada directamente con excavaciones de urgencia realizadas por el gobierno regional.
+
+Además, el único trabajo citado que podría relacionarse con el año 2001 es el de L. Siret, cuyo estudio *España Prehistórica* (originalmente publicado en 1891 y editado en 2001 por la Junta de Andalucía) no corresponde a una excavación de urgencia contemporánea, sino a una compilación de descripciones históricas del yacimiento de El Garcel.
+
+Por tanto, no se proporciona evidencia bibliográfica ni cronológica que vincule excavaciones de urgencia publicadas en 2001 con un sitio específico en Almería.",10,0.07507824897766113,104.03298544883728,819_2013.pdf;483_2001_error.pdf;484_2001.pdf;1049_La_cosecha_de_El_Garcel_Antas_Almeria_estructuras_2018.pdf;654_2008.pdf;675_2008.pdf;655_2008.pdf;1184_Necropolis prehistorica de sepulcros excavados en el cortijo de Alcaide_2024.pdf;484_2001.pdf;819_2013.pdf,17227,True,topk,,1.0,0.0,0.0,0.11306528229148254,,,,,,1.0,0.5,True,False,
+mq_hybrid_0.5,In what year did the Siret brothers excavate the La Bastida de Totana site?,En 1886.,simple,en,"La documentación disponible indica que los hermanos Siret, Louis y Pedro, realizaron las primeras excavaciones en La Bastida de Totana en **1886**.
+
+Este año se menciona explícitamente en el contexto como la fecha en la que se inspeccionó el yacimiento, y se afirma que ""los Siret excavaron en La Bastida en 1886"" (contexto, línea 757). Además, se señala que esta campaña de 1886 se produjo antes de que se realizaran otras actividades en el sitio, como las exploraciones en Las Anchuras y el cabezo de Juan Clímaco, que ocurrieron en años posteriores (1891). También se menciona que, en la década de 1880, los hermanos Siret expresaron preocupación por el estado de la colina de La Bastida, ya que ""la colina se encontraba ya entonces absolutamente saqueada"", lo que sugiere una actividad arqueológica intensa en ese periodo, coincidiendo con la campaña de 1886.
+
+Aunque no se detalla la duración exacta de las excavaciones, el año 1886 es el único citado con precisión en la fuente como momento clave del trabajo en La Bastida por parte de los Siret. Este dato se apoya en la referencia a la publicación de los hallazgos en *Les premiers Âges du Métal dans le sud-est de l’Espagne* (1887), que se basa en los trabajos realizados en 1886.
+
+**Respuesta final: 1886**.",10,36.69416284561157,134.35461020469666,917_LaBastida_2015.pdf;917_LaBastida_2015.pdf;917_LaBastida_2015.pdf;917_LaBastida_2015.pdf;917_LaBastida_2015.pdf;917_LaBastida_2015.pdf;917_LaBastida_2015.pdf;917_LaBastida_2015.pdf;917_LaBastida_2015.pdf;917_LaBastida_2015.pdf,18240,True,topk,,0.5555555555555556,0.24285714284499998,1.0,0.7183162309847639,,,,,,1.0,1.0,True,True,1.0
+mq_hybrid_0.5,"Which Chalcolithic site is the furthest from the city of Jaén, in the province of Jaén?","The Eras del Alcázar site, situated about 50 km from the city of Jaén.",simple,en,"El yacimiento **Eras del Alcázar**, ubicado en Úbeda (Jaén, ES), es el más alejado de la ciudad de Jaén en el contexto proporcionado.
+
+Para determinar esta afirmación, se han calculado las distancias desde cada yacimiento hasta Jaén, utilizando las coordenadas latitud y longitud proporcionadas:
+
+- **Eras del Alcázar**: lat=38.01012, lon=-3.36453 → **Distancia a Jaén: 45.9 km**
+- **Albalate**: lat=37.86920, lon=-4.21654 → **Distancia a Jaén: 39.1 km**
+- **Cerro de los Vientos**: lat=37.92830, lon=-3.54618 → **Distancia a Jaén: 27.7 km**
+- **Venta del Llano**: lat=37.93596, lon=-3.78521 → **Distancia a Jaén: 18.5 km**
+- **Venta del Rapa**: lat=37.82888, lon=-3.60226 → **Distancia a Jaén: 17.7 km**
+- **Marroquíes Bajos**: lat=37.78275, lon=-3.78359 → **Distancia a Jaén: 1.5 km**
+
+El valor más alto en las distancias es **45.9 km**, correspondiente al yacimiento de **Eras del Alcázar**.
+
+Por lo tanto, el yacimiento chalcolítico más alejado de Jaén es **Eras del Alcázar**, con una distancia de **45.9 km**. Esta ubicación se sitúa en el municipio de Úbeda, provincia de Jaén, y se documenta como un asentamiento con ocupaciones del Cobre y del Bronce (Lizcano Prestel et alii 2009).",14,1.978820562362671,177.97778725624084,c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;858_2014.pdf;1048_Isotopic_evidence_mobility_large_scale_DIAZZORITA_Marta_2018.pdf;984_DemografiayPoblamiento_2016.pdf;1135_Poblado_2021.pdf;1151_Cerámica roja_2022.pdf;1102_Cerro de los vientos_2020.pdf;1102_Cerro de los vientos_2020.pdf;655_2008.pdf,22525,True,filter:superlative_space,10013;10005;14379;14131;11761;10014,0.4166666666666667,0.0,0.0,,,,,,,1.0,1.0,True,True,
+mq_hybrid_0.5,"Emergency excavations carried out by the Regional Government of Andalusia in the province of Almería, published in 2001 — which sites?","A site on Avenida Pablo Iglesias at the corner of A Rafaela Jiménez, a site on Calle La Central in Villaricos (Cuevas de Almanzora) and on Calle Castillejo (Gádor, Almería).",simple,en,"No hay información suficiente en el contexto para identificar con certeza los sitios de excavaciones de urgencia llevadas a cabo por el Gobierno Regional de Andalucía en la provincia de Almería y publicados en 2001.
+
+Aunque el contexto menciona múltiples excavaciones de urgencia en Almería entre los años 1988 y 1990 (por ejemplo, en Cabecico de Parra, Puerta Puchena, Villaricos, Macea Viejo, y en el barrio Alto de Benaocaz), así como referencias a estudios posteriores publicados en el *Anuario Arqueológico de Andalucía* y a trabajos de especialistas como Francisco Miguel Alcaraz Hernández, Gabriel Martínez Fernández o Catalina Martínez Padilla, **no hay mencionado ningún trabajo específico publicado en el año 2001 que corresponda a una excavación de urgencia en Almería**.
+
+Además, el único trabajo citado con fecha de 2001 es el de **L. Siret (2001)**, titulado *España Prehistórica. 1891-2001*, que es una edición facsímil de un estudio original de 1891 sobre el yacimiento del **Garcel**, en Almería. Este trabajo no es un informe de excavación de urgencia reciente, sino una reedición de una publicación histórica del siglo XIX. El Garcel fue excavado entre 1888 y 1890 por Pedro Flores bajo supervisión de Luis y Enrique Siret, y no se trata de una intervención de urgencia del siglo XX.
+
+Por tanto, no hay evidencia bibliográfica ni cronológica en el contexto que respalde la existencia de excavaciones de urgencia publicadas específicamente en 2001 en Almería por el gobierno regional.
+
+**Respuesta final:** No hay información suficiente en el contexto para identificar los sitios de excavaciones de urgencia publicados por el Gobierno Regional de Andalucía en Almería en 2001.",10,59.67128777503967,135.3252866268158,483_2001_error.pdf;819_2013.pdf;1049_La_cosecha_de_El_Garcel_Antas_Almeria_estructuras_2018.pdf;655_2008.pdf;484_2001.pdf;742_2010_Texto del artículo-189-1-10-20100719.pdf;957_RitaPeyroteo_2016.pdf;777_2011.pdf;655_2008.pdf;654_2008.pdf,21614,True,topk,,0.8,0.0,0.0,0.10320926166318463,,,,,,1.0,1.0,True,False,

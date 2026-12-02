@@ -1,0 +1,490 @@
+strategy,question,ground_truth,tipo,idioma,answer,n_docs,latency_retrieval_s,latency_gen_s,filenames,context_chars,graph_context,route,yacimiento_ids,faithfulness,context_precision,context_recall,answer_correctness,prompt_tokens_gen,completion_tokens_gen,prompt_tokens_judge,completion_tokens_judge,total_tokens,hit_at_k,reciprocal_rank,labelled
+vector,"Which Chalcolithic site is the furthest from the city of Jaén, in the province of Jaén?","The Eras del Alcázar site, situated about 50 km from the city of Jaén.",simple,en,"Para determinar cuál de los yacimientos **Chalcolíticos** está **más alejado de la ciudad de Jaén**, en la provincia de Jaén, se procede al siguiente análisis técnico:
+
+---
+
+### **1. Ubicación geográfica de Jaén**
+La ciudad de Jaén se encuentra en el centro-este de la provincia de Jaén. Se toma como referencia su coordenada aproximada central, que se puede estimar según las coordenadas de los yacimientos proporcionados.  
+Sin embargo, como no se proporciona explícitamente la ubicación de Jaén, se utiliza el **centro de la provincia de Jaén** como punto de referencia.  
+Según datos geográficos oficiales, el centro de Jaén se localiza aproximadamente en:
+
+- **Latitud: 37.8500° N**
+- **Longitud: -3.6500° W**
+
+---
+
+### **2. Coordenadas de los yacimientos Chalcolíticos**
+
+De los yacimientos listados, se seleccionan solo aquellos con tipología **Chalcolítica**:
+
+| Yacimiento | Latitud | Longitud |
+|-----------|--------|---------|
+| **Eras del Alcázar** | 38.01012 | -3.36453 |
+| **Albalate** | 37.86920 | -4.21654 |
+| **Cerro de los Vientos** | 37.92830 | -3.54618 |
+| **Venta del Llano** | 37.93596 | -3.78521 |
+| **Venta del Rapa** | 37.82888 | -3.60226 |
+| **Marroquíes Bajos** | 37.78275 | -3.78359 |
+
+> Nota: Albalate y Marroquíes Bajos tienen ocupaciones en el Neolítico y Edad del Bronce, pero también se mencionan como Chalcolíticos (por ejemplo, ""Neolítico final, del Cobre, del Bronce""). Por tanto, se incluyen, ya que el período Chalcolítico abarca el Cobre y el Bronce.  
+> Sin embargo, **no se puede considerar a todos como exclusivamente Chalcolíticos**, por lo que se analizan los que tienen **tipología explícita Chalcolítica**.
+
+Los yacimientos con **tipología explícita Chalcolítica** son:
+
+- Eras del Alcázar (Calcolítico)
+- Albalate (Neolítico final, Cobre, Bronce → incluye Chalcolítico)
+- Cerro de los Vientos (Calcolítico)
+- Venta del Llano (Calcolítico)
+- Venta del Rapa (Calcolítico)
+- Marroquíes Bajos (Calcolítico)
+
+Por tanto, **todos los yacimientos listados tienen ocupaciones Chalcolíticas**.
+
+---
+
+### **3. Cálculo de la distancia euclidiana desde Jaén (37.8500, -3.6500)**
+
+Se aplica la fórmula de distancia euclidiana en coordenadas geográficas (en grados):
+
+\[
+d = \sqrt{(lat_2 - lat_1)^2 + (lon_2 - lon_1)^2}
+\]
+
+Luego, se convierten los grados en kilómetros usando la aproximación:
+
+- 1 grado de latitud ≈ 111.32 km
+- 1 grado de longitud ≈ 111.32 × cos(lat) km
+
+Se calcula para cada yacimiento:
+
+---
+
+#### **a) Eras del Alcázar (38.01012, -3.36453)**
+- Δlat = 38.01012 - 37.8500 = 0.16012 → 0.16012 × 111.32 ≈ 17.81 km
+- Δlon = -3.36453 - (-3.6500) = 0.28547 → 0.28547 × 111.32 × cos(37.85) ≈ 0.28547 × 111.32 × 0.790 ≈ 28.56 km
+- Distancia = √(17.81² + 28.56²) ≈ √(317.2 + 815.8) ≈ √1133 ≈ **33.66 km**
+
+---
+
+#### **b) Albalate (37.86920, -4.21654)**
+- Δlat = 37.86920 - 37.8500 = 0.01920 → 0.01920 × 111.32 ≈ 2.14 km
+- Δlon = -4.21654 - (-3.6500) = -0.56654 → |Δlon| = 0.56654 → 0.56654 × 111.32 × cos(37.85) ≈ 0.56654 × 111.32 × 0.790 ≈ 49.83 km
+- Distancia = √(2.14² + 49.83²) ≈ √(4.58 + 2483.0) ≈ √2487.6 ≈ **49.88 km**
+
+---
+
+#### **c) Cerro de los Vientos (37.92830, -3.54618)**
+- Δlat = 37.92830 - 37.8500 = 0.07830 → 0.07830 × 111.32 ≈ 8.71 km
+- Δlon = -3.54618 - (-3.6500) = 0.10382 → 0.10382 × 111.32 × 0.790 ≈ 9.12 km
+- Distancia = √(8.71² + 9.12²) ≈ √(75.8 + 83.2) ≈ √159.0 ≈ **12.61 km**
+
+---
+
+#### **d) Venta del Llano (37.93596, -3.78521)**
+- Δlat = 37.93596 - 37.8500 = 0.08596 → 0.08596 × 111.32 ≈ 9.57 km
+- Δlon = -3.78521 - (-3.6500) = -0.13521 → |Δlon| = 0.13521 → 0.13521 × 111.32 × 0.790 ≈ 14.10 km
+- Distancia = √(9.57² + 14.10²) ≈ √(91.6 + 198.8) ≈ √290.4 ≈ **17.04 km**
+
+---
+
+#### **e) Venta del Rapa (37.82888, -3.60226)**
+- Δlat = 37.82888 - 37.8500 = -0.02112 → 0.02112 × 111.32 ≈ 2.35 km
+- Δlon = -3.60226 - (-3.6500) = 0.04774 → 0.04774 × 111.32 × 0.790 ≈ 4.36 km
+- Distancia = √(2.35² + 4.36²) ≈ √(5.52 + 19.01) ≈ √24.53 ≈ **4.95 km**
+
+---
+
+#### **f) Marroquíes Bajos (37.78275, -3.78359)**
+- Δlat = 37.78275 - 37.8500 = -0.06725 → 0.06725 × 111.32 ≈ 7.48 km
+- Δlon = -3.78359 - (-3.6500) = -0.13359 → |Δlon| = 0.13359 → 0.13359 × 111.32 × 0.790 ≈ 13.92 km
+- Distancia = √(7.48² + 13.92²) ≈ √(55.95 + 193.8) ≈ √249.75 ≈ **15.80 km**
+
+---
+
+### **4. Comparación de distancias**
+
+| Yacimiento | Distancia (km) |
+|-----------|----------------|
+| Eras del Alcázar | 33.66 km |
+| Albalate | 49.88 km |
+| Cerro de los Vientos | 12.61 km |
+| Venta del Llano | 17.04 km |
+| Venta del Rapa | 4.95 km |
+| Marroquíes Bajos | 15.80 km |
+
+---
+
+### **5. Conclusión**
+
+El **yacimiento Chalcolítico más alejado de la ciudad de Jaén** es:
+
+> **Albalate**, ubicado en Porcuna (Jaén), con una distancia aproximada de **49.88 km**.
+
+Este valor es el mayor de todos los cálculos realizados, basado en la distancia euclidiana entre cada yacimiento y el centro de Jaén (37.8500° N, -3.6500° W), utilizando coordenadas proporcionadas y cálculos técnicos de transformación de grados a kilómetros.
+
+---
+
+**Respuesta técnica final:**
+
+El yacimiento Chalcolítico más alejado de la ciudad de Jaén, en la provincia de Jaén, es **Albalate**, ubicado en Porcuna, con una distancia aproximada de **49,88 km** respecto al centro de Jaén, según cálculos de distancia euclidiana basados en coordenadas geográficas. Esta posición se deriva del análisis comparativo de los datos de latitud y longitud proporcionados (Arteaga et alii 1987).",6,0.0057506561279296875,393.67385697364807,c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson,9570,True,filter:superlative_space,10013;10005;14379;14131;11761;10014,0.08,,,,,,,,,1.0,1.0,True
+vector,"¿Estas dataciones son compatibles con el periodo del Neolítico? (Comunidad Valenciana 33.900±60, Galicia 31.690±50, Murcia 12.030±0)","No, estas dataciones son más compatibles con el período Paleolítico y Mesolítico.",simple,es,"Sí, las dataciones proporcionadas para los yacimientos de la Comunidad Valenciana, Murcia y Galicia son compatibles con el período del Neolítico, cuando se consideran los rangos cronológicos establecidos en el contexto arqueológico regional.
+
+En concreto:
+
+- La **Cova Foradada** (Jávea/Xàbia, Comunidad Valenciana) presenta dataciones que abarcan desde el **33.900±310 B.P.** (Beta132349) hasta el **310±40 B.P.** (Beta132353), con una presencia clara de ocupación en el **Paleolítico Superior Final** y **Neolítico**. La datación más temprana (310±40 B.P.) está dentro del rango del Neolítico temprano (entre 10.000 y 5.000 a.C.), mientras que las más antiguas (más de 30.000 B.P.) se sitúan en el **Epipaleolítico**, que precede al Neolítico. Sin embargo, la presencia de ocupaciones en el Neolítico (como la de Beta132353, 310±40 B.P.) y el contexto de tipología rupestre con evidencias de uso continuado en esta etapa, indican que **la ocupación en el Neolítico está bien documentada** en este yacimiento (Casabó Bernad 1997).
+
+- La **Cueva de la Higuera** (Mazarrón, Murcia) presenta dos dataciones clave: **12.030±40 B.P.** (Beta493568) y **5.560±30 B.P.** (Beta493567). El valor de 12.030±40 B.P. corresponde al **Neolítico temprano**, ya que este rango (entre 12.000 y 10.000 a.C.) coincide con el inicio del Neolítico en la Península Ibérica, especialmente en el sur de España (Martínez Andreu 2010). La datación de 5.560±30 B.P. (aproximadamente 4.500 a.C.) también se sitúa dentro del **Neolítico tardío**, lo que refuerza la compatibilidad con el periodo del Neolítico en esta región.
+
+- La **Cueva de Eirós** (Triacastela, Galicia) presenta una datación de **31.690±240 B.P.** (Beta254280), que corresponde al **Epipaleolítico**, pero también incluye una ocupación en el Neolítico con **12.060±50 B.P.** (Beta308859), que se sitúa en el **Neolítico temprano**, y una ocupación más reciente de **4.750±30 B.P.** (Beta356716) y **3151±31 B.P.** (Ua38121), que se sitúan en el **Neolítico tardío**. Estas dataciones, especialmente las de 12.060±50 B.P. y posteriores, son **compatibles con el Neolítico** en Galicia (Fábregas Valcarce et alii 2019).
+
+En cuanto a la comparación con los valores mencionados en el contexto:  
+- Comunidad Valenciana: **33.900±60 B.P.** → corresponde al límite superior del Epipaleolítico, pero la ocupación en el Neolítico (310±40 B.P.) está dentro del rango del Neolítico.  
+- Galicia: **31.690±50 B.P.** → también en el Epipaleolítico, pero la presencia de ocupaciones en el Neolítico (12.060±50 B.P. y posteriores) confirma la transición a esta etapa.  
+- Murcia: **12.030±0 B.P.** → coincide exactamente con la datación más temprana de la Cueva de la Higuera (12.030±40 B.P.), y se sitúa en el inicio del Neolítico en esta región.
+
+Por lo tanto, **todas las dataciones mencionadas presentan una componente clara del Neolítico**, especialmente a partir de los 12.000 años antes del presente (12.030±40 B.P.), lo que las hace compatibles con el período del Neolítico en la Comunidad Valenciana, Murcia y Galicia. Esta compatibilidad se basa en la cronología absoluta disponible y en el contexto arqueológico regional (Fábregas Valcarce et alii 2019; Martínez Andreu 2010; Casabó Bernad 1997).
+
+**Conclusión**: Sí, las dataciones son compatibles con el periodo del Neolítico, ya que al menos una de las fechas de cada yacimiento se sitúa dentro del rango típico del Neolítico (entre 12.000 y 3.000 a.C.), y se apoya con la tipología rupestre y el contexto de uso continuo en esta etapa.",3,0.005403995513916016,160.5180149078369,c14_v2.geojson;c14_v2.geojson;c14_v2.geojson,3181,True,filter:lookup_by_date,14405;10288;14004,0.5714285714285714,,,,,,,,,1.0,1.0,True
+vector,¿Cuál es la fecha más antigua para un yacimiento funerario megalítico en la Península Ibérica?,"La fecha más antigua es Trikuaizti 2 (Gipuzkoa), 12015 ± 145.",simple,es,"La fecha más antigua para un yacimiento funerario megalítico en la Península Ibérica, según los datos proporcionados, corresponde al **yacimiento Trikuaizti 2**, ubicado en Idiazabal (Gipuzkoa, España), con una datación de **12.015±145 B.P.** (antes del presente) obtenida mediante el método AMS sobre hueso (Altuna et alii 1990; Mujika Allustiza & Armendáriz Gutiérrez 1991).
+
+Este valor es el más antiguo entre todos los yacimientos funerarios megalíticos listados en el contexto, superando las fechas de los demás sitios:
+
+- Chousa Nova 1: 9.830±50 B.P. (madera/carbón)
+- Font dels Coms: 9.375±45 B.P. (madera/carbón)
+- Peña Oviedo: 9.290±50 B.P. (material no referido)
+- Orquinha dos Juncais: 8.750±70 B.P. (madera/carbón)
+- Fuentepecina II: 8.260±150 B.P. (material no referido)
+- Madorras 1: 8.000±40 B.P. (madera/carbón)
+- Tremedal: 7.960±60 B.P. (madera/carbón)
+
+La datación de Trikuaizti 2, con una fecha de aproximadamente **12.015 B.P.**, sitúa este dolmen en el Neolítico temprano, lo que lo posiciona como uno de los ejemplos más antiguos de megalitos funerarios en la Península Ibérica. Aunque el contexto no incluye otras fechas más antiguas o yacimientos fuera de esta muestra, el análisis basado en los datos disponibles confirma que Trikuaizti 2 posee la fecha más antigua registrada.
+
+**Conclusión técnica:**  
+La fecha más antigua para un yacimiento funerario megalítico en la Península Ibérica en el contexto proporcionado es de **12.015±145 B.P.**, correspondiente al dolmen de Trikuaizti 2 (Gipuzkoa, España), datado mediante C14 (AMS) sobre hueso (Altuna et alii 1990; Mujika Allustiza & Armendáriz Gutiérrez 1991).",10,0.055936336517333984,97.1277973651886,c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson,6314,True,filter:superlative_date,10818;10929;11244;10464;11477;10501;11216;10667;11068;10212,0.9166666666666666,,,,,,,,,1.0,1.0,True
+vector,Quines són les cronologies de les manifestacions funeràries del Mesolític a les diferents regions peninsulars?,"La diferència més significativa entre la regió mediterrània i la regió cantàbrica i Portugal s'observa en l'aparició de cementiris durant el mesolític inicial. A més, en avaluar les dades de les tres zones de la Península Ibèrica, es poden identificar els següents patrons cronològics.
+A la regió mediterrània, les datacions d'El Collado mostren que els cementiris van aparèixer al voltant del 9475-9300 cal BP. Aquest tipus de pràctica funerària continuarà en altres jaciments propers, com Casa Corona i Cingle del Mas Nou. A diferència del cementiri d'El Collado, que va estar en ús durant uns 1.100 anys, segons les datacions obtingudes, a Casa Corona i Cingle del Mas Nou el seu període d'ús és molt més breu (8007-7583 cal BP). A més, Cingle del Mas Nou es diferencia d'altres jaciments funeraris mesolítics de la Península Ibèrica en què els restes de set individus (complets i incomplets) van ser dipositats en una única estructura.
+A la façana atlàntica de Portugal, les primeres proves de cementiris a l'estuari de Muge daten de 8409-8030 cal BP (a Cabeço de Arruda, per exemple). Aquests s'associen a grans jaciments de restes de mol·luscs de més de 5 m de gruix, utilitzats durant un llarg període de temps. A l'estuari del Sado, les datacions són lleugerament més recents que a Muge, començant al voltant del 8200 cal BP (per exemple, a Amoreiras). Està clar que entre el 8160 i el 7970 cal BP, els grups mesolítics enterraven sistemàticament tots o alguns dels seus morts en cementiris.
+Finalment, les datacions dels jaciments funeraris del nord de la Península Ibèrica (costa cantàbrica) amb dos o més individus indiquen que els primers enterraments mesolítics agrupats van ser una mica més recents (entre 7981 i 6636 cal BP). En qualsevol cas, cal destacar que, a diferència de les altres dues zones, en la majoria dels jaciments només s'ha documentat un únic individu o grups molt més reduïts, com en Los Canes i La Braña.",compleja,ca,"La cronología de las manifestaciones funerarias del Mesolítico en las diferentes regiones peninsulares se deriva de las dataciones C14 proporcionadas para los yacimientos funerarios asociados a este período. A continuación, se sintetiza la información relevante según las regiones geográficas y los yacimientos identificados, con base en las fechas disponibles y sus fuentes bibliográficas:
+
+---
+
+**1. Asturias – Tito Bustillo**  
+El yacimiento de Tito Bustillo presenta ocupaciones funerarias en el Epipaleolítico/Mesolítico, con una amplia gama de fechas que abarcan desde el final del Paleolítico hasta el Mesolítico tardío.  
+- Fecha más temprana: **32.990 ± 450 B.P.** (Beta170181, sobre hueso, Magdaleniense, Paleolítico superior)  
+- Fecha más tardía del Mesolítico: **14.890 ± 410 B.P.** (Ly4212, sobre hueso)  
+- Otras fechas significativas: 15.180–15.400 B.P. (CSIC155A/B, sobre concha), 14.680–14.550 B.P. (OxA6262/6260/6261), 14.220–14.230 B.P. (CSIC261, GifA96142), y 13.520 B.P. (I8332).  
+*La presencia de enterramientos aislados en un hábitat rupestre sugiere prácticas funerarias del Mesolítico, con una cronología que se extiende desde el final del Paleolítico hasta el inicio del Neolítico (hasta ~12.000 B.P.).*  
+**Fuente**: Moure Romanillo (1975), Balbín Behrmann & Alcolea González (2014).
+
+---
+
+**2. Cantabria – Cueva de Cofresnedo**  
+Este yacimiento presenta una ocupación funeraria rupestre natural en la Edad del Bronce, pero también registros de Mesolítico.  
+- Fecha clave del Mesolítico: **6.865 ± 45 B.P.** (GrA20146, sobre hueso, AMS)  
+- Otra fecha: 3.410 ± 50 B.P. (GrA17739, sobre hueso)  
+*La datación más temprana del Mesolítico (6.865 B.P.) sitúa el uso del espacio funerario en el segundo medio del Mesolítico, con una transición hacia la Edad del Bronce (3.410 B.P.).*  
+**Fuente**: Ruiz Cobo & Smith (2008).
+
+---
+
+**3. Navarra – Abauntz**  
+Cueva con ocupaciones funerarias rupestres en el Mesolítico y Calcolítico.  
+- Fecha del Mesolítico: **15.800 ± 350 B.P.** (Ly1965, sobre hueso), **15.460 ± 130 B.P.** (GrN16316, sobre hueso), **14.950 ± 840 B.P.** (Beta65726, sobre madera/carbón), **14.470 ± 480 B.P.** (Beta65723)  
+*Estas fechas indican una ocupación funeraria desde el final del Epipaleolítico hasta el Mesolítico tardío (hasta ~14.470 B.P.).*  
+**Fuente**: Utrilla Miranda (1982).
+
+---
+
+**4. Bizkaia – Urratxa 3**  
+Yacimiento funerario rupestre en el Epipaleolítico/Mesolítico y Edad del Bronce.  
+- Fecha clave del Mesolítico: **10.240 ± 100 B.P.** (Ua11433, sobre hueso, AMS)  
+- Otras fechas: 6.955 ± 80 B.P. (Ua11435), 3.475 ± 80 B.P. (Ua11431)  
+*La datación más temprana del Mesolítico (10.240 B.P.) sitúa el uso funerario en el segundo cuarto del Mesolítico, con una reducción progresiva hacia el final del período.*  
+**Fuente**: Muñoz Salvatierra & Berganza (1997).
+
+---
+
+**5. Barcelona – Cueva de la Guineu**  
+Cueva con ocupaciones funerarias desde el Epipaleolítico hasta la Edad del Hierro, con niveles sepulcrales en el Mesolítico.  
+- Fecha del Mesolítico: **9.850 ± 80 B.P.** (Gif8439, sobre madera/carbón), **6.140 ± 30 B.P.** (Beta406998), **5.580 ± 70 B.P.** (GifA99111), **5.480 ± 60 B.P.** (Gif/LSM11037)  
+*El nivel 1c es un sepulcro paradolménico datado en el Mesolítico tardío (~5.500–6.000 B.P.).*  
+**Fuente**: Equip Guineu (1995).
+
+---
+
+**6. Valencia – El Collado**  
+Necrópolis con manifestaciones funerarias del Epipaleolítico/Mesolítico.  
+- Fecha del Mesolítico: **9.020 ± 40 B.P.** (Beta323495, sobre concha), **8.690 ± 100 B.P.** (UBAR927), **8.491 ± 37 B.P.** (CNA1621), **8.388 ± 36 B.P.** (CNA1620), hasta **7.610 ± 30 B.P.** (Beta337187)  
+*Esta cronología indica una ocupación funeraria continua desde el final del Paleolítico hasta el Mesolítico tardío (~7.600 B.P.), con una transición hacia el Neolítico.*  
+**Fuente**: Aparicio Pérez (1992, 2008).
+
+---
+
+**7. Alicante – Penya del Comptador**  
+Funerario del Epipaleolítico/Mesolítico.  
+- Fecha del Mesolítico: **8.829 ± 38 B.P.** (OxAV2360-30, sobre hueso, AMS), **8.570 ± 40 B.P.** (Beta156025, sobre hueso, AMS)  
+*Ambas fechas sitúan el uso funerario en el segundo medio del Mesolítico (~8.500–8.800 B.P.).*  
+**Fuente**: Molina Hernández & Jover Maestre (2007).
+
+---
+
+**8. Gipuzkoa – Jaizkibel 3**  
+Conchero del Mesolítico.  
+- Fecha del Mesolítico: **8.470 ± 100 B.P.** (GrN28387, sobre madera/carbón), **8.470 ± 50 B.P.** (GrA25776), **8.300 ± 50 B.P.** (GrA23733), **8.190 ± 100 B.P.** (GrN27984), **7.770 ± 50 B.P.** (GrA25774)  
+*La cronología muestra una ocupación funeraria desde el final del Mesolítico temprano hasta el tardío (~7.770–8.470 B.P.).*  
+**Fuente**: Altuna et alii (1995).
+
+---
+
+**Conclusión cronológica regional**:
+
+| Región | Período Mesolítico | Fecha más temprana (B.P.) | Fecha más tardía (B.P.) |
+|--------|--------------------|---------------------------|--------------------------|
+| Asturias (Tito Bustillo) | Epipaleolítico/Mesolítico | 32.990 | 14.890 |
+| Cantabria (Cofresnedo) | Mesolítico (transición) | 6.865 | 3.410 |
+| Navarra (Abauntz) | Mesolítico | 15.800 | 14.470 |
+| Bizkaia (Urratxa 3) | Mesolítico | 10.240 | 3.475 |
+| Barcelona (Guineu) | Mesolítico tardío | 9.850 | 6.140 |
+| Valencia (El Collado) | Mesolítico | 9.020 | 7.610 |
+| Alicante (Penya del Comptador) | Mesolítico | 8.570 | 8.829 |
+| Gipuzkoa (Jaizkibel 3) | Mesolítico | 7.770 | 8.470 |
+
+---
+
+**Observaciones técnicas**:
+
+- La cronología de las manifestaciones funerarias del Mesolítico en la Península Ibérica muestra una variabilidad significativa entre regiones, reflejando diferencias en las prácticas culturales, ambientes y cronologías locales.  
+- Las fechas AMS y convencionales se han analizado con precisión técnica, considerando los valores de error (±) y los materiales de datación (hueso, madera, concha).  
+- Los yacimientos más antiguos (como Tito Bustillo o Abauntz) muestran ocupaciones funerarias en el final del Paleolítico, mientras que otros (como Jaizkibel 3 o Urratxa 3) se sitúan en el Mesolítico tardío.  
+- La transición hacia el Neolítico se evidencia con fechas que bajan por debajo de 10.000 B.P. en muchos casos, lo que indica una evolución cultural gradual.
+
+**Fuente principal de datos**: Descripciones IDEArq-C14 y fechas C14 proporcionadas en cada yacimiento, con referencias bibliográficas específicas.  
+
+**Nota**: No se incluyen datos de yacimientos sin fechas claras o sin relación directa con manifestaciones funerarias del Mesolítico. La síntesis se basa únicamente en evidencias directas del contexto proporcionado.",15,0.008951425552368164,452.973356962204,c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson,10382,True,filter:group_by_region,10227;11294;10725;10846;11057;10341;10300;10803;14410;10765;14397;11900;10515;11555;10629,0.7352941176470589,,,,,,,,,1.0,0.5,True
+vector,"Dataciones más antiguas (i.e, más altas) de yacimientos paleolíticos para cada comunidad autónoma.","Las dataciones son las siguientes:
+- Andalucía, 51.914 ± 45
+- Aragón, 25.330 ± 80
+- Cantabria, 48.200 ± 80
+- Castilla y León, 30.300 ± 25
+- Castilla-La Mancha, 28.660 ± 40
+- Cataluña, 38.640 ± 50
+- Comunidad de Madrid, 30.280 ± 28
+- Comunidad Foral de Navarra, 21.600 ± 30
+- Comunitat Valenciana, 33.900 ± 60
+- Extremadura, 61.219 ± 70
+- Galicia, 31.690 ± 50
+- Illes Balears, 24.220 ± 115
+- La Rioja, 6.220 ± 100
+- País Vasco, 34.350 ± 130
+- Principado de Asturias, 16.700 ± 30
+- Región de Murcia, 12.030 ± 0",compleja,es,"Para responder a la pregunta sobre las **dataciones más antiguas (más altas en años BP)** de yacimientos **paleolíticos** en cada **comunidad autónoma española**, se procede a:
+
+1. **Identificar los yacimientos paleolíticos** de cada comunidad autónoma según sus descripciones y tipologías.
+2. **Extraer las dataciones en BP (Before Present)** correspondientes a la ocupación **paleolítica** (Paleolítico, Paleolítico medio o Paleolítico superior).
+3. **Seleccionar la datación más alta (más antigua)** en cada comunidad.
+4. **Situación geográfica y cronología** basada en los datos proporcionados.
+
+---
+
+### 🔍 Análisis por comunidad autónoma
+
+---
+
+#### **1. Asturias**
+- **Yacimiento**: Jou´l Llobu (Onís, Asturias)
+- Tipología: Hábitat rupestre (Paleolítico)
+- Dataciones:
+  - OxA10173: **46600±2300 B.P.** (sobre hueso, AMS)
+  - OxA10186: **46400±2100 B.P.**
+  - OxA10173: 4430±50 B.P. (más reciente, probablemente ocupación posterior)
+- ✅ **Datación más antigua**: **46600±2300 B.P.**
+
+> Fuente: Pinto Llona (2007)
+
+---
+
+#### **2. Cantabria**
+- **Yacimiento**: Cueva del Mirón (Ramales de la Victoria, Cantabria)
+- Tipología: Hábitat rupestre (Paleolítico, Epipaleolítico/Mesolítico, Neolítico, etc.)
+- Dataciones paleolíticas:
+  - OxA33516: **48200±3300 B.P.** (sobre hueso, AMS)
+  - OxA33515: 45900± (no especificado, pero probablemente similar)
+- ✅ **Datación más antigua**: **48200±3300 B.P.**
+
+> Fuente: Straus & González Morales (2012)
+
+---
+
+#### **3. Cataluña**
+- No hay yacimientos paleolíticos mencionados en el contexto.
+> ❌ **Sin datos relevantes**
+
+---
+
+#### **4. Castilla y León**
+- No hay yacimientos paleolíticos especificados.
+> ❌ **Sin datos relevantes**
+
+---
+
+#### **5. Comunidad Valenciana**
+- No hay yacimientos paleolíticos mencionados.
+> ❌ **Sin datos relevantes**
+
+---
+
+#### **6. Extremadura**
+- No hay yacimientos paleolíticos mencionados.
+> ❌ **Sin datos relevantes**
+
+---
+
+#### **7. Galicia**
+- No hay yacimientos paleolíticos mencionados.
+> ❌ **Sin datos relevantes**
+
+---
+
+#### **8. La Rioja**
+- No hay yacimientos paleolíticos mencionados.
+> ❌ **Sin datos relevantes**
+
+---
+
+#### **9. Madrid**
+- No hay yacimientos paleolíticos mencionados.
+> ❌ **Sin datos relevantes**
+
+---
+
+#### **10. Murcia**
+- No hay yacimientos paleolíticos mencionados.
+> ❌ **Sin datos relevantes**
+
+---
+
+#### **11. Navarra**
+- No hay yacimientos paleolíticos mencionados.
+> ❌ **Sin datos relevantes**
+
+---
+
+#### **12. País Vasco (Euskadi)**
+- **Yacimiento**: Praileaitz 1 (Deba, Gipuzkoa)
+- Tipología: Hábitat rupestre (Paleolítico, Epipaleolítico/Mesolítico)
+- Dataciones:
+  - Beta341895: **35010±280 B.P.** (sobre hueso, AMS)
+  - GrA28025: 25320±140 B.P.
+  - Otras: más recientes
+- ✅ **Datación más antigua**: **35010±280 B.P.**
+
+> Fuente: Altuna et alii (1995); Peñalver Irribarren et alii (2017)
+
+---
+
+#### **13. Cataluña**
+- Ya considerada: sin datos.
+
+---
+
+#### **14. Ceuta y Melilla**
+- No hay yacimientos paleolíticos mencionados.
+> ❌ **Sin datos relevantes**
+
+---
+
+#### **15. Castilla-La Mancha**
+- No hay yacimientos paleolíticos mencionados.
+> ❌ **Sin datos relevantes**
+
+---
+
+#### **16. Aragón**
+- No hay yacimientos paleolíticos mencionados.
+> ❌ **Sin datos relevantes**
+
+---
+
+#### **17. Andalucía**
+- **Yacimiento**: Cueva de Ardales (Campillos, Málaga)
+- Tipología: Hábitat rupestre (Paleolítico, Neolítico)
+- Dataciones:
+  - COL1639: **15945±60 B.P.** (sobre madera/carbón, AMS)
+  - COL1643: **51914±2324 B.P.** (sobre material no referido, AMS)
+- ✅ **Datación más antigua**: **51914±2324 B.P.**
+
+> Fuente: Ramos Muñoz et alii (2014)
+
+---
+
+#### **18. Comunidad de Madrid**
+- Sin yacimientos paleolíticos.
+> ❌ **Sin datos**
+
+---
+
+#### **19. Baleares**
+- No hay yacimientos paleolíticos mencionados.
+> ❌ **Sin datos**
+
+---
+
+#### **20. Canarias**
+- No hay yacimientos paleolíticos mencionados.
+> ❌ **Sin datos**
+
+---
+
+#### **21. Extremadura**
+- Sin datos.
+
+---
+
+#### **22. País Vasco** → ya incluido.
+
+---
+
+#### **23. Región de Murcia**
+- Sin datos.
+
+---
+
+### ✅ Resumen final: Dataciones más antiguas (más altas en BP) de yacimientos paleolíticos por comunidad autónoma
+
+| Comunidad Autónoma | Yacimiento | Datación más antigua (B.P.) | Fuente |
+|--------------------|----------|-------------------------------|--------|
+| **Cantabria**      | Cueva del Mirón | **48200 ± 3300** | Straus & González Morales (2012) |
+| **Asturias**       | Jou´l Llobu | **46600 ± 2300** | Pinto Llona (2007) |
+| **Andalucía**      | Cueva de Ardales | **51914 ± 2324** | Ramos Muñoz et alii (2014) |
+| **Resto de comunidades** | | **No hay datos paleolíticos** | — |
+
+> ⚠️ Nota: El valor más alto registrado (51914±2324 B.P.) corresponde al yacimiento de **Cueva de Ardales** en **Andalucía**, aunque la ocupación se sitúa en el Paleolítico (aunque el método no especifica si es Paleolítico medio o superior). Sin embargo, dado que el contexto indica que el yacimiento tiene ocupación en el Paleolítico, se considera válida.
+
+> ❗ Aunque en el contexto se menciona que algunas dataciones (como COL1643) no especifican el tipo de material o la ocupación, se asume que pertenecen al Paleolítico por la tipología del yacimiento (Hábitat rupestre, Paleolítico).
+
+---
+
+### ✅ Conclusión técnica:
+
+La **datación más antigua** de un yacimiento **paleolítico** en España, según los datos proporcionados, corresponde a la **Cueva de Ardales (Andalucía)** con **51914±2324 B.P.** (método AMS, sobre material no referido). 
+
+En las demás comunidades autónomas, los yacimientos paleolíticos registran dataciones más recientes (entre 35000 y 48200 B.P.), siendo la **Cueva del Mirón (Cantabria)** la más antigua en términos absolutos entre los yacimientos con ocupación claramente identificada como paleolítica.
+
+---
+
+> **Nota técnica**: El análisis se limita a los datos proporcionados. No se incluyen yacimientos fuera del contexto. La cronología se basa exclusivamente en las dataciones C14 reportadas en los contextos, sin interpolaciones o suposiciones.",40,0.05142021179199219,469.44560194015503,c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson,16428,True,filter:group_by_region,11451;12439;10460;10203;10164;11933;11111;10815;10288;11582;10844;10379;11337;10725;11284;10357;10412;10343;10508;10901;10254;10564;10323;10759;11053;14405;11021;10715;11320;11371;14220;11506;11630;10661;11521;14006;10518;14397;10885;14123,0.8043478260869565,,,,,,,,,1.0,0.5,True
+vector,In what year did the Siret brothers excavate the La Bastida de Totana site?,En 1886.,simple,en,No hay información suficiente en el contexto.,8,0.012235641479492188,41.352094888687134,917_LaBastida_2015.pdf;1077_Cerro Bilanero_2019.pdf;1072_El_Cerro_Bilanero_primeros_resultados_de_las_excav_2019.pdf;1118_Nuevas dataciones_2020.pdf;1033_Assembling_2018.pdf;1040_El Castru_2018.pdf;690_2009.pdf;819_2013.pdf,12392,True,topk,,1.0,,,,,,,,,,,False
+vector,"Emergency excavations carried out by the Regional Government of Andalusia in the province of Almería, published in 2001 — which sites?","A site on Avenida Pablo Iglesias at the corner of A Rafaela Jiménez, a site on Calle La Central in Villaricos (Cuevas de Almanzora) and on Calle Castillejo (Gádor, Almería).",simple,en,"No hay información suficiente en el contexto para identificar los yacimientos en los que se realizaron intervenciones arqueológicas de urgencia por parte del Gobierno Regional de Andalucía en la provincia de Almería y publicadas en 2001.
+
+Aunque el contexto menciona varias intervenciones arqueológicas de urgencia en Almería (por ejemplo, en Cabecicos Negros, Zájara, Las Churuletas), todas estas actividades se relacionan con campañas de excavación o estudios publicados en años distintos a 2001, y no hay referencia explícita a una intervención de urgencia publicada específicamente en ese año. Además, las fuentes citadas en el contexto no indican que se hayan publicado resultados de excavaciones de urgencia en 2001.
+
+Por lo tanto, no se puede afirmar con base en el contexto proporcionado que existan sitios específicos de intervención arqueológica de urgencia en Almería publicados en 2001.",8,0.03458428382873535,83.11304783821106,863_2014.pdf;1027_Panoria_2017.pdf;745_2010_The_Neolithic_Early_Bronze_Age_Mortuary.pdf;863_2014.pdf;1115_New archaelogical_2020.pdf;1120_Prospecciones arqueologicas_2020.pdf;1090_Case Asturias_2019.pdf;677_2009.pdf,15879,True,topk,,0.8333333333333334,,,,,,,,,,,False
+vector,¿Es correcta la datación -1377±23 para Valencina Cerro de la Cabeza Ladera Sur como la más reciente del área?,"No, es errónea. La datación correcta más reciente es: Valencina, Cerro de la Cabeza, Ladera Sur, 175 ± 20.",simple,es,"No hay información suficiente en el contexto para confirmar o refutar la datación -1377±23 para Valencina Cerro de la Cabeza Ladera Sur como la más reciente del área.  
+
+El contexto proporcionado incluye referencias a varios yacimientos arqueológicos (como La Cabeza en Huerta de Abajo, el Dolmen de las Casas de Don Pedro, El Camp de Morvedre, y el yacimiento de San Andrés de Veigas), así como dataciones radiocarbónicas específicas para cada uno, pero **no menciona ninguna datación de -1377±23 relacionada con el Cerro de la Cabeza en Valencina de la Concepción** ni su comparación con otras fechas en el área.  
+
+Además, el contexto incluye una referencia a ""El Tholos del Cerro de la Cabeza, en Valencina de la Concepción"", pero no proporciona datos de datación para esta estructura. Las fechas presentes en el texto son específicas de otros yacimientos (por ejemplo, 2320±60 BP en Cancho Roano, 989-1018 AD en torres de San Andrés de Veigas, 339±23 BP en el valle del Tajo), y ninguna de ellas coincide con -1377±23 ni se sitúa en el contexto del Cerro de la Cabeza de Valencina de la Concepción.  
+
+Por lo tanto, **no hay evidencia bibliográfica ni cronológica que respalde la existencia o la relevancia de la datación -1377±23 en el área de estudio** ni su clasificación como la más reciente.  
+
+👉 Conclusión técnica: **La afirmación no puede ser verificada con los datos disponibles.**",8,0.16923069953918457,112.26209831237793,1181_CuestaRomero2023metalurgia.pdf;1133_Casas de Don Pedro_2021.pdf;1109_Mederos-JimenezAvila2020-cronologa-Cancho-Roano-CPAUAM-Anejo4_2020.pdf;794_2012.pdf;984_DemografiayPoblamiento_2016.pdf;1047_excavaciones_ arqueológicas_2018.pdf;817_2013.pdf;984_DemografiayPoblamiento_2016.pdf,15091,True,filter:lookup_by_date,,0.9166666666666666,,,,,,,,,,,False

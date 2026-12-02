@@ -1,0 +1,40 @@
+strategy,question,ground_truth,tipo,idioma,answer,n_docs,latency_retrieval_s,latency_gen_s,filenames,context_chars,graph_context,faithfulness,context_precision,context_recall,answer_correctness,prompt_tokens_gen,completion_tokens_gen,prompt_tokens_judge,completion_tokens_judge,total_tokens
+vector,"Which Chalcolithic site is the furthest from the city of Jaén, in the province of Jaén?","The Eras del Alcázar site, situated about 50 km from the city of Jaén.",simple,en,"No hay información suficiente en el contexto para determinar cuál de los yacimientos chalcolíticos es el más alejado de la ciudad de Jaén. Aunque el contexto menciona varios yacimientos chalcolíticos en la provincia de Jaén, como *Valencina de la Concepción*, *Venta del Rapa*, *Cerro de los Vientos* y *Cueva de los Cristales*, no proporciona datos de latitud, longitud ni ubicación geoespacial precisa para calcular distancias euclidianas o comparar su proximidad a Jaén. Además, no se especifica la ubicación exacta de la ciudad de Jaén en relación con estos sitios, ni se ofrecen valores numéricos de distancia. Por lo tanto, no se puede realizar un cálculo técnico ni una evaluación geográfica válida.
+
+**Conclusión:** No hay información suficiente en el contexto para responder a la pregunta.",10,0.45328593254089355,119.27839827537537,1048_Isotopic_evidence_mobility_large_scale_DIAZZORITA_Marta_2018.pdf;984_DemografiayPoblamiento_2016.pdf;1135_Poblado_2021.pdf;1151_Cerámica roja_2022.pdf;1102_Cerro de los vientos_2020.pdf;1102_Cerro de los vientos_2020.pdf;858_2014.pdf;655_2008.pdf;1135_Poblado_2021.pdf;1113_mobility across the pre pyrenean_2020.pdf,18761,True,0.8571428571428571,0.0,0.0,0.09657535137565518,,,,,
+mq_hybrid_0.5,"Which Chalcolithic site is the furthest from the city of Jaén, in the province of Jaén?","The Eras del Alcázar site, situated about 50 km from the city of Jaén.",simple,en,"Para determinar cuál es el yacimiento calcolítico más alejado de la ciudad de Jaén (provincia de Jaén, España), se deben comparar las coordenadas geográficas (latitud y longitud) de los yacimientos mencionados en el contexto y calcular la distancia euclidiana entre cada uno y el centro de Jaén.
+
+---
+
+### **Paso 1: Identificación de los yacimientos calcolíticos en el contexto**
+
+De los yacimientos listados, solo uno se sitúa claramente en el **Calcolítico**:
+
+- **Venta del Rapa** (Calcolítico, finales del III milenio cal. BC):  
+  Ubicación: Mancha Real, Jaén  
+  Coordenadas: No proporcionadas directamente en el texto.  
+  → Aunque se menciona como un yacimiento calcolítico, no se incluyen latitud y longitud.  
+  → **No se puede calcular distancia sin coordenadas.**
+
+Otros yacimientos:
+
+- **Grañena Baja**: Neolítico → no calcolítico  
+- **La Plaza de Armas (Puente Tablas)**: Edad del Hierro → no calcolítico  
+- **Cerro de la Horca**: Edad del Bronce → no calcolítico  
+
+Por lo tanto, **no hay ningún yacimiento calcolítico en el contexto con coordenadas geográficas disponibles**.
+
+---
+
+### **Conclusión técnica**
+
+A pesar de que el yacimiento de **Venta del Rapa** se describe como un poblado calcolítico en la provincia de Jaén, **no se proporcionan sus coordenadas geográficas** (latitud y longitud) en el contexto. Por tanto, **no es posible calcular su distancia respecto al centro de Jaén**.
+
+Además, los demás yacimientos del contexto (Grañena Baja, La Plaza de Armas, Cerro de la Horca) no pertenecen al periodo calcolítico, por lo que **no cumplen con el criterio de ser ""calcolítico""**.
+
+---
+
+### ✅ Respuesta técnica final:
+
+**No hay información suficiente en el contexto para identificar el yacimiento calcolítico más alejado de la ciudad de Jaén.**  
+Aunque se menciona el yacimiento calcolítico ""Venta del Rapa"", no se proporcionan sus coordenadas geográficas (latitud y longitud), lo cual impide calcular su distancia respecto al centro de Jaén. Los demás yacimientos identificados en el contexto pertenecen a períodos posteriores (Neolítico, Edad del Hierro, Edad del Bronce) y no cumplen con el criterio de ser calcolíticos. Por lo tanto, no se puede determinar el yacimiento calcolítico más alejado.",10,44.92986989021301,141.61385583877563,858_2014.pdf;1048_Isotopic_evidence_mobility_large_scale_DIAZZORITA_Marta_2018.pdf;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;c14_v2.geojson;777_2011.pdf;984_DemografiayPoblamiento_2016.pdf;c14_v2.geojson;c14_v2.geojson,12372,True,,0.0,0.0,,,,,,
