@@ -11,6 +11,10 @@ data/ingesta/
 
 # Results (large)
 data/results/*.csv
+!data/results/bridge_3emb_full_fullgrid_20261026_124858_deduped_final.csv
+!data/results/bridge_3emb_full_e5-phi_20261027_105455_deduped.csv
+!data/results/bridge_3emb_full_e5-llama_20261028_133946_deduped.csv
+!data/results/bridge_3emb_full_e5-qwen_20261027_103317_deduped.csv
 
 # LDA generated artifacts (large parquet/CSV outputs)
 lda/data/*.parquet
@@ -236,3 +240,7 @@ __marimo__/
 
 # Gentle AI
 .atl/
+
+# Final deduped result CSVs (kept in repo, small set)
+data/results/*_deduped*.csv
+data/results/*_deduped_final.csv
