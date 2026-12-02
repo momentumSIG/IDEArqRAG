@@ -4,8 +4,9 @@
 
 Evaluar de forma reproducible y **barata** la cadena RAG del proyecto (3 embeddings ×
 estrategias de retrieval × LLMs × prompts × temperaturas × rerank × contexto de grafo)
-sobre el dataset canónico de 32 preguntas (`data/eval_questions.py`,
-`get_eval_items()`), con juez RAGAS local (Ollama `Qwen3-14B Q6_K`).
+sobre el dataset canónico de 34 preguntas (`data/eval_questions.py`,
+`get_eval_items()`; 17 simples + 17 complejas desde la ronda 3), con juez RAGAS
+local (Ollama `Qwen3-14B Q6_K`).
 
 Alcance de este documento:
 
@@ -104,6 +105,37 @@ cubiertos por las fases C/D).
   pregunta se **appendan al final** del contexto de retrieval
   (SPARQL + `Document(metadata.source="biblio_graph")`).
 - **NO existe `graph_only`** como estrategia; `STRATEGIES` no se toca.
+
+### Regla de selección del mejor candidato (32 preguntas)
+
+> Ronda 3 (2026-10-22): el dataset canónico pasa a 34 preguntas (Q33/Q34). La
+> comparación de estrategias se sigue haciendo sobre las **32 preguntas comunes**
+> y Q33/Q34 se reportan aparte; no se compara `27/32` con un `29/34`.
+
+Con 32 preguntas no se puede demostrar una diferencia pequeña. La regla es una
+**política conservadora para no cambiar por casualidad**, no una prueba
+estadística. Se aplica a cualquier comparación de modelos o estrategias de
+recuperación sobre el mismo conjunto de 32 preguntas (17 simples, 15 complejas)
+y usa `hit@10` como métrica primaria; `hit@1` y MRR son diagnóstico.
+`hit@10 ≥ 0.85` se reporta como **referencia interna**, pero **no es una puerta
+ni se usa para seleccionar** modelo, estrategia o parámetro.
+
+1. Evaluar los candidatos con **las mismas 32 preguntas**; reportar `hit@10`
+   global y por estrato (`simple`, `compleja`).
+2. Se cambia solo si el candidato acierta **3 o más preguntas más** que el actual
+   y no empeora en complejas. Una diferencia de **1–2 preguntas es un empate
+   práctico**: se mantiene el modelo actual (o el más barato/rápido si el actual
+   no es una opción).
+3. Si varios candidatos cumplen, se elige el de mejor `hit@10` en **complejas**;
+   si empatan, el más barato/rápido.
+4. «No empeora en complejas» significa que el `hit@10` del candidato en las 15
+   preguntas complejas es **mayor o igual** que el del actual. Una mejora global
+   que baje complejas no justifica el cambio.
+
+La regla no elimina la incertidumbre: con 32 preguntas, una diferencia de 3
+preguntas sigue siendo una señal débil. Es el compromiso acordado mientras no se
+amplíe el conjunto; la alternativa rigurosa sería más preguntas o un test
+pareado, descartados por coste.
 
 ## 5. Infraestructura: servicios persistentes + jobs por fase
 
