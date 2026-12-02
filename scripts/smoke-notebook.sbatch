@@ -1,6 +1,6 @@
 #!/bin/bash
 #SBATCH -J smoke-notebook
-#SBATCH -p medium
+#SBATCH -p generic
 #SBATCH -N 1
 #SBATCH -n 1
 #SBATCH --cpus-per-task=4
@@ -10,8 +10,8 @@
 # (2026-09-29): smoke rápido (2 estrategias, SMOKE_N=3, CON grafo) ≈ 2 h,
 # pero con margen holgado. medium admite hasta 3 días.
 #SBATCH --time=24:00:00
-#SBATCH -o /mnt/lustre/scratch/nlsas/home/csic/usi/eag/idearq-rag/logs/smoke-notebook-%j.out
-#SBATCH -e /mnt/lustre/scratch/nlsas/home/csic/usi/eag/idearq-rag/logs/smoke-notebook-%j.err
+#SBATCH -o /lustre/home/cchs/eaguayo/idearq-rag/logs/smoke-notebook-%j.out
+#SBATCH -e /lustre/home/cchs/eaguayo/idearq-rag/logs/smoke-notebook-%j.err
 
 # ============================================================
 # IDEArq RAG — execute the evaluation notebook with SMOKE_ONLY=True.
@@ -26,9 +26,9 @@
 
 set -uo pipefail
 
-export HOME="${HOME:-/home/csic/usi/eag}"
-export STORE="${STORE:-/mnt/netapp1/Store_CSIC/home/csic/usi/eag}"
-export LUSTRE="${LUSTRE:-/mnt/lustre/scratch/nlsas/home/csic/usi/eag}"
+export HOME="${HOME:-/lustre/home/cchs/eaguayo}"
+export STORE="${STORE:-/lustre/home/cchs/eaguayo}"
+export LUSTRE="${LUSTRE:-/lustre/home/cchs/eaguayo}"
 
 if ! type module >/dev/null 2>&1; then
     # shellcheck disable=SC1091
@@ -45,9 +45,9 @@ log() { echo "[$(date -Is)] $*"; }
 # `from src...` revienta — el ejemplar de Lustre no tiene src/).
 NOTEBOOK="$STORE/idearq-rag/notebooks/evaluation/rag-evaluacion-hibrida-multiquery.ipynb"
 OUT_NB="$LOGS/smoke-notebook-${SLURM_JOB_ID:-manual}.ipynb"
-SERVICES_ENV="$LUSTRE/idearq-rag/services.env"
-JUPYTER="$LUSTRE/idearq-rag/env_rag/bin/jupyter"
-PY="$LUSTRE/idearq-rag/env_rag/bin/python"
+SERVICES_ENV="$HOME/services/config/services.env"
+JUPYTER="$HOME/envs/idearq-rag/bin/jupyter"
+PY="$HOME/envs/idearq-rag/bin/python"
 
 log "=========================================================="
 log "smoke-notebook: node=$(hostname -s) job=${SLURM_JOB_ID:-?}"
@@ -56,7 +56,7 @@ log "output=$OUT_NB"
 log "=========================================================="
 
 if [ ! -x "$JUPYTER" ] || [ ! -x "$PY" ]; then
-    log "ERROR: env_rag jupyter/python not found under $LUSTRE/idearq-rag/env_rag"
+    log "ERROR: venv jupyter/python not found (expected $HOME/envs/idearq-rag)"
     exit 2
 fi
 

@@ -13,32 +13,35 @@ Canonical dataset: **`data/eval_questions.py`** — 34 questions (17 simple +
 17 complex; round 3 adds the Q33/Q34 radius questions). The old Langfuse
 dataset (`RAG-IDEArq-eval-v3-SIMPLE`, 30 q) is superseded.
 
-## Quick start (cluster: CESGA Slurm)
+## Quick start (cluster: DRAGO)
+
+DRAGO keeps everything in one tree: `$HOME` = `/lustre/home/cchs/eaguayo`,
+repo at `$HOME/idearq-rag`, venv at `$HOME/envs/idearq-rag`, services under
+`$HOME/services`. There is no Store/Lustre split and no `/mnt/*` mount here.
 
 ```bash
-# 0. Environment (Lustre = execution tree)
-source /mnt/lustre/scratch/nlsas/home/csic/usi/eag/idearq-rag/env_rag/bin/activate
+# 0. Environment (single tree under $HOME)
+source /lustre/home/cchs/eaguayo/envs/idearq-rag/bin/activate
 
-# 1. Persistent services (Weaviate :8080 + Ollama :11434) — start ONCE, 7-day job
-sbatch /mnt/lustre/scratch/nlsas/home/csic/usi/eag/idearq-rag/rag-services.sbatch
-#    → writes services.env (node, URLs, PIDs). Verify:
-#    curl -s $(grep WEAVIATE_URL .../services.env | cut -d'"' -f2)/v1/.well-known/ready
-#    → also AUTO-SUBMITS the smoke (start_rag.sh §11) once services are
-#      ready. Opt out: export RAG_NO_AUTO_SMOKE=1 before starting.
-#      Never run two smoke-notebook jobs at once (guarded by squeue check).
-#    → if the job pends with (AssocGrpGRES) the account GPU quota is full
-#      (csic: gres/gpu=32); start the CPU variant instead — same services,
-#      Ollama falls back to CPU inference:
-#      sbatch /mnt/lustre/scratch/nlsas/home/csic/usi/eag/idearq-rag/rag-services-cpu.sbatch
-#      (a queued GPU job keeps waiting for the old Weaviate to die ⇒ handoff)
+# 1. Persistent services (Weaviate :8080 + Ollama :11434) — ONE job each
+sbatch deploy/slurm/rag-services-cpu.sbatch   # Weaviate, apptainer, -p generic
+sbatch deploy/slurm/rag-ollama.sbatch         # Ollama, -p gpu
+#    → state file: $HOME/services/config/services.env (node, URLs, PIDs). Verify:
+#    curl -s $(grep WEAVIATE_URL $HOME/services/config/services.env | cut -d'"' -f2)/v1/.well-known/ready
+#    → logs: $HOME/services/logs/{weaviate.log,ollama.log}
+#    → both starters refuse to launch when the node recorded in their .env
+#      still answers, so a second instance on the same vectordb is blocked.
+#    → unlike NLSAS's start_rag.sh, they do NOT auto-submit the smoke:
+#      always launch it explicitly (step 2).
+#    → two smoke-notebook jobs at once is still forbidden.
 
 # 2. Smoke the evaluation notebook (3 questions, SMOKE_ONLY=True in cell 1)
-#    Usually automatic (see above); run manually only as a fallback/retry:
-sbatch /mnt/lustre/scratch/nlsas/home/csic/usi/eag/idearq-rag/smoke-notebook.sbatch
-#    NOTE: it executes the STORE notebook — src/ exists only in Store, so the
-#    Lustre copy dies with `ModuleNotFoundError: No module named 'src'`.
-#    NOTE: never use --dependency=parallel:<jobid> here — CESGA's Slurm
-#    rejects it ("Job dependency problem"); afterok/afterany work.
+sbatch scripts/smoke-notebook.sbatch
+#    NOTE: on DRAGO there is a single tree, so the notebook and `src/` always
+#    come from the same checkout (the old NLSAS "STORE vs Lustre" split that
+#    broke `import src` no longer applies).
+#    NOTE: the `--dependency=parallel:<jobid>` restriction was NLSAS-specific;
+#    use afterok/afterany here as well.
 
 # 3. Evaluation phases (run_fase.py wrapper; NEVER starts services)
 FASE=A SMOKE=1 RESUME=1 sbatch scripts/eval-fase.sbatch
@@ -68,9 +71,14 @@ python src/index_geojson.py
   is a 7-tuple: `(id, question, ground_truth, fuente, tipo, idioma, n_articulos)`
 - `scripts/run_fase.py` — phase runner (health guard, CSV, token capture)
 - `scripts/eval-fase.sbatch` — Slurm template for one phase (no services)
-- `smoke-notebook.sbatch` (Lustre) / `scripts/smoke-notebook.sbatch` (Store) —
-  executes the eval notebook headless via `jupyter nbconvert --execute`
-- `rag-services.sbatch` + `start_rag.sh` (Lustre) — persistent Weaviate+Ollama
+- `scripts/smoke-notebook.sbatch` — executes the eval notebook headless via
+  `jupyter nbconvert --execute` (on DRAGO there is one tree, so notebook and
+  `src/` always come from the same checkout)
+- `deploy/slurm/rag-services-cpu.sbatch` + `~/services/weaviate/start_weaviate.sh`
+  — persistent Weaviate via apptainer on `-p generic`
+- `deploy/slurm/rag-ollama.sbatch` + `~/services/ollama/start_ollama.sh`
+  — persistent Ollama on `-p gpu`; `deploy/slurm/rag-services*.sbatch` and
+  `start_rag.sh` are kept only as NLSAS legacy (not runnable on DRAGO)
 - `notebooks/evaluation/rag-evaluacion-hibrida-multiquery.ipynb` — **main**
   evaluation notebook (26 cells; cell 17 = graph smoke, `SMOKE_ONLY=True`)
 - `notebooks/graph/` — bibliographic graph via Morph-KGC (BIBO → RDF)
@@ -116,48 +124,49 @@ total instead of the 486-combo full factorial. Details: `docs/eval-strategy.md`.
   retrieval context (`data/biblio-graph/idearq-graph-instances-dedup-v3.nt`).
 - Smoke mode (`--smoke` / `SMOKE_ONLY=True`): 3 questions, minutes per phase.
 
-## Slurm / CESGA rules (IMPORTANT)
-1. **`--mem` is mandatory** (else accounting policy rejects the job).
-2. **Never pass `--qos` by hand** — `JobSubmitPlugins=require_timelimit,lua`
-   derives QOS/partition from `--time` (short≤6h, medium≤3d, long≤7d). An
-   explicit `--qos` fails with *Invalid qos specification*.
-3. **GPU rule**: CPUs must equal `nodes × gpus × 32`. With 1 GPU:
-   `--gres=gpu:a100:1` + `--cpus-per-task=32`. (8 CPUs + GPU ⇒ submission
-   error *CPU count specification invalid*.)
-4. GPU request syntax: `#SBATCH --gres=gpu:a100:1`. Partitions `short`,
-   `medium`, `long` all have A100 nodes.
-5. Monitor: `squeue -u $USER` (job disappears ⇒ finished), results via
-   `sacct -j <id>`, logs under `$LUSTRE/idearq-rag/logs/`.
-6. Resource baseline used: services = 32 CPU + 1 GPU + 32G (GPU rule),
-   smoke = 4 CPU + 8G (no GPU — it only orchestrates over HTTP).
-7. **Account quotas (this is what really blocks)**: account `csic` carries
-   `GrpTRES=cpu=6144,gres/gpu=32` and `csusi` inherits it. Saturated ⇒ jobs
-   pend with `(AssocGrpGRES)` (GPU) or `(AssocGrpCpuLimit)` (CPU) even while
-   A100 nodes sit idle — quota, NOT hardware. Holders are invisible
-   (`PrivateData`): `squeue -a` / `sacct -a` show only your own jobs; use
-   `sreport cluster AccountUtilizationByUser` for per-account totals.
-8. `module load cuda` (12.8.0) works on CPU-only nodes; a job without
-   `--gres` just runs Ollama on CPU (slower judge, same results).
-9. Account `csic_viz` accepts only `qos=viz` ⇒ only partition `viz`
-   (T4 nodes, MaxTime 8h). It has no own GrpTRES, but it is a separate
-   allocation — do not route RAG eval jobs there by default.
+## Slurm rules (DRAGO)
+1. **Keep `--mem` explicit** in every submission: the DRAGO defaults are
+   small, and the starters rely on their own value (Weaviate 16G, Ollama 64G,
+   eval 32-64G).
+2. **No QOS derivation** — DRAGO has no `JobSubmitPlugins`, so `--time` does
+   not select a partition or QOS. Always set `-p` explicitly and never pass
+   `--qos` (the QOS names present are `normal`, `especial`, `build_long`; none
+   is needed here).
+3. **Partitions in use**: `generic` (15d) for phase and smoke jobs, `long`
+   (30d) when a phase must outlive 15 days, `express` (10h) for the 8 h geo
+   smoke, `gpu` for Ollama. There is **no `short`, `medium` or `viz`
+   partition**: NLSAS submissions using those names fail on DRAGO.
+4. **GPUs live only in `gpu`**: `gpu:a100:4` (2 nodes) and `gpu:h200:8`
+   (8 nodes). Request with `#SBATCH --gres=gpu:a100:1` (or `gpu:h200:1`).
+   `interactive` carries `gpu:l40:2` on a single node.
+5. **No `CPUs = nodes × GPUs × 32` rule** on DRAGO — that was NLSAS's lua
+   plugin. Arbitrary CPU counts are accepted (services use 4 CPU for Weaviate
+   and 16 CPU for Ollama).
+6. Monitor: `squeue -u $USER` (job disappears ⇒ finished), `sacct -j <id>`,
+   logs under `$HOME/idearq-rag/logs/` for phase/smoke jobs and
+   `$HOME/services/logs/` for the services.
+7. **Account**: the association is `cchs` with no `GrpTRES` set, so the
+   NLSAS-style account ceiling (`csic` cpu=6144 / gres/gpu=32) does not apply
+   here. `PrivateData` was also a NLSAS restriction: check `squeue` normally.
 
 ## Workspace / Storage Convention (IMPORTANT)
-Two copies with different roles:
+DRAGO uses a **single tree**; the old Store/Lustre split does not exist here
+(neither `/mnt/netapp1` nor `/mnt/lustre` is mounted).
 
-- **STORE (persistence)**: `/mnt/netapp1/Store_CSIC/home/csic/usi/eag/idearq-rag`
-  — finished work: notebooks, data, results, docs, `scripts/`.
-- **LUSTRE (execution)**: `/mnt/lustre/scratch/nlsas/home/csic/usi/eag/idearq-rag`
-  — what runs: `env_rag/`, `ollama/`, `rag-services.sbatch`,
-  `smoke-notebook.sbatch`, `start_*.sh`, `services.env`, logs.
+- **Repo (code + data + results + docs)**: `/lustre/home/cchs/eaguayo/idearq-rag`
+- **Python venv**: `/lustre/home/cchs/eaguayo/envs/idearq-rag`
+- **Services state and logs**: `/lustre/home/cchs/eaguayo/services/{config,logs}`
+- **Service install dirs**: `~/services/weaviate` (apptainer image) and
+  `~/services/ollama` (binary + models)
 
-Rule: **store to save, lustre to run.** Persist artifacts in Store; copy to
-Lustre only what is about to execute. Lustre holds no `notebooks/` folder.
+Everything the jobs need is reachable from `$HOME`; nothing has to be copied
+between two trees. The NLSAS rule *"store to save, lustre to run"* is retired:
+keep persistence work out of `vectordb/` while Weaviate is up, and that is all.
 
 ## Critical Gotchas
 1. **Exactly one Weaviate ever** — two instances on the same `vectordb`
-   corrupt it. Phase jobs must NOT call `start_rag.sh`; only
-   `rag-services.sbatch` starts services.
+   corrupt it. Phase jobs must NOT start Weaviate; only
+   `deploy/slurm/rag-services-cpu.sbatch` (via `start_weaviate.sh`) does.
 2. **`services.env` is the source of truth** for node/URLs/PIDs. If services
    restart on another node, consumers must re-read it (a smoke job that read
    it before the rewrite waits on a dead host and times out).
@@ -173,21 +182,24 @@ Lustre only what is about to execute. Lustre holds no `notebooks/` folder.
    fallback; Qwen3-4B can loop with long context — keep 10 docs.
 7. **Chunking 800/50** — changing it requires a new collection
    (`src/config.py`); collections use the `_v2` suffix.
-8. **Do NOT delete Weaviate collections** (7 live: MiniLM/GTE/E5 `_v2` plus
-   `BgeE5`, `BgeE5Chunk1000Sim05`, `IdearqLinq`, `IdearqQwen3`).
+8. **Do NOT delete Weaviate collections** (7 expected: MiniLM/GTE/E5 `_v2`
+   plus `BgeE5`, `BgeE5Chunk1000Sim05`, `IdearqLinq`, `IdearqQwen3`). The
+   DRAGO `vectordb/` currently holds 6 of them — `IdearqQwen3` is absent;
+   verify with `/v1/schema` before assuming a collection exists.
 9. **All notebooks preserved** — do not delete any without confirmation.
 10. **morph-kgc downgrades rdflib** 7.6.0 → 7.2.1 (compatible; `rdflib>=7`
-    is declared in `requirements.txt` and installed in `env_rag`).
+    is declared in `requirements.txt` and installed in the venv).
 11. **RAGAS v0.4.3**: `evaluate(dataset=...)`, scores in `result.scores[0]`.
 12. **Langfuse v4.x imports**: `from langfuse.langchain import CallbackHandler`
     (not `from langfuse import`).
 13. **Jupyter kernels** may hold a stale `OLLAMA_HOST` — restart the kernel
     (user action) after `services.env` changes.
-14. **`run_fase.py` needs `env_rag` python** (system python lacks `dotenv`).
-15. **Smoke must execute the STORE notebook** — `src/` exists only in Store;
-    cell 1 derives `PROJECT_ROOT` from the kernel cwd, so the stale Lustre
-    copy fails with `ModuleNotFoundError: No module named 'src'`.
-    `smoke-notebook.sbatch` points at `$STORE/.../rag-evaluacion-hibrida-multiquery.ipynb`.
+14. **`run_fase.py` needs the venv python**
+    (`$HOME/envs/idearq-rag/bin/python`; the system python lacks `dotenv`).
+15. **Smoke runs from the single DRAGO tree** — cell 1 derives `PROJECT_ROOT`
+    from the kernel cwd, and both the notebook and `src/` live in
+    `$HOME/idearq-rag`, so the NLSAS "stale copy without `src`" failure cannot
+    happen here. `scripts/smoke-notebook.sbatch` points at that notebook.
 
 ## SDD (Spec-Driven Development)
 Gentle AI SDD is available for this project. Artifact store: **openspec**

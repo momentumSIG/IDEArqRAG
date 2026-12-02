@@ -1,6 +1,6 @@
 #!/bin/bash
 #SBATCH -J eval-mrr-hit
-#SBATCH -p medium
+#SBATCH -p generic
 #SBATCH -N 1
 #SBATCH -n 1
 # 24 CPUs: con 8 el job 10450431 no terminó en 12 h (TIMEOUT sin escribir nada).
@@ -8,8 +8,8 @@
 #SBATCH --cpus-per-task=24
 #SBATCH --mem=64G
 #SBATCH --time=48:00:00
-#SBATCH -o /mnt/lustre/scratch/nlsas/home/csic/usi/eag/idearq-rag/logs/eval-mrr-hit-%j.out
-#SBATCH -e /mnt/lustre/scratch/nlsas/home/csic/usi/eag/idearq-rag/logs/eval-mrr-hit-%j.err
+#SBATCH -o /lustre/home/cchs/eaguayo/idearq-rag/logs/eval-mrr-hit-%j.out
+#SBATCH -e /lustre/home/cchs/eaguayo/idearq-rag/logs/eval-mrr-hit-%j.err
 #SBATCH --export=ALL
 
 # ============================================================
@@ -40,9 +40,9 @@
 
 set -uo pipefail
 
-export HOME="${HOME:-/home/csic/usi/eag}"
-export STORE_LUSTRE="${STORE_LUSTRE:-/mnt/lustre/scratch/nlsas/home/csic/usi/eag}"
-export STORE="${STORE:-/mnt/netapp1/Store_CSIC/home/csic/usi/eag}"
+export HOME="${HOME:-/lustre/home/cchs/eaguayo}"
+export STORE_LUSTRE="${STORE_LUSTRE:-/lustre/home/cchs/eaguayo}"
+export STORE="${STORE:-/lustre/home/cchs/eaguayo}"
 
 if ! type module >/dev/null 2>&1; then
     # shellcheck disable=SC1091
@@ -59,8 +59,9 @@ mkdir -p "$LOGS"
 
 log() { echo "[$(date -Is)] $*"; }
 
-# Los pesos de los embeddings viven en netapp1 y los nodos de cálculo NO tienen
-# internet: sin esta ruta explícita el job intentaría descargarlos y moriría.
+# Los pesos de los embeddings viven en $HOME/idearq-rag/huggingface; los nodos de
+# cálculo pueden no tener internet: sin esta ruta explícita el job intentaría
+# descargarlos y moriría.
 export HF_HOME="${HF_HOME:-$REPO/huggingface}"
 export HF_HUB_CACHE="${HF_HUB_CACHE:-$HF_HOME/hub}"
 export TRANSFORMERS_OFFLINE=1
@@ -73,11 +74,11 @@ log "HF_HUB_CACHE=$HF_HUB_CACHE"
 
 NOTEBOOK="$REPO/notebooks/evaluation/rag-evaluacion-hibrida-multiquery.ipynb"
 OUT_NB="$LOGS/eval-mrr-hit-${SLURM_JOB_ID:-manual}.ipynb"
-SERVICES_ENV="$ROOT/services.env"
-JUPYTER="$ROOT/env_rag/bin/jupyter"
-PY="$ROOT/env_rag/bin/python"
-OLLAMA_BIN="$ROOT/ollama/bin/ollama"
-OLLAMA_MODELS_DIR="$REPO/ollama/models"   # los blobs viven en netapp1, NO en lustre
+SERVICES_ENV="$HOME/services/config/services.env"
+JUPYTER="$HOME/envs/idearq-rag/bin/jupyter"
+PY="$HOME/envs/idearq-rag/bin/python"
+OLLAMA_BIN="$HOME/services/ollama/bin/ollama"
+OLLAMA_MODELS_DIR="$HOME/services/ollama/models"   # blobs bajo ~/services/ollama/models (DRAGO)
 PORT=11435
 OLLAMA_HOME_DIR="${TMPDIR:-/tmp}/ollama-home-${SLURM_JOB_ID:-manual}"
 
@@ -107,7 +108,7 @@ log "generacion=ON | ragas=OFF | smoke=OFF | num_predict=${EVAL_NUM_PREDICT}"
 log "=========================================================="
 
 if [ ! -x "$JUPYTER" ] || [ ! -x "$PY" ] || [ ! -x "$OLLAMA_BIN" ]; then
-    log "ERROR: falta env_rag/jupyter, env_rag/python o el binario de ollama en $ROOT"
+    log "ERROR: falta jupyter/python del venv o el binario de ollama ($OLLAMA_BIN)"
     exit 2
 fi
 if [ ! -f "$NOTEBOOK" ]; then
@@ -119,7 +120,7 @@ if [ ! -f "$SERVICES_ENV" ]; then
     exit 3
 fi
 if [ ! -d "$OLLAMA_MODELS_DIR/manifests" ]; then
-    log "ERROR: $OLLAMA_MODELS_DIR no tiene manifests/ (los modelos están en netapp1)"
+    log "ERROR: $OLLAMA_MODELS_DIR no tiene manifests/"
     exit 3
 fi
 

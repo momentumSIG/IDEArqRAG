@@ -1,6 +1,6 @@
 #!/bin/bash
 #SBATCH -J smoke-ab-graph-wv
-#SBATCH -p viz
+#SBATCH -p express
 #SBATCH -N 1
 #SBATCH -n 1
 #SBATCH --cpus-per-task=4
@@ -8,8 +8,8 @@
 # 5 questions x (SPARQL + 2 BM25 probes x 2 literals + hybrid + LLM answer).
 # Loading MiniLM and one Qwen3-4B answer per question dominates the time.
 #SBATCH --time=01:00:00
-#SBATCH -o /mnt/lustre/scratch/nlsas/home/csic/usi/eag/idearq-rag/logs/smoke-ab-%j.out
-#SBATCH -e /mnt/lustre/scratch/nlsas/home/csic/usi/eag/idearq-rag/logs/smoke-ab-%j.err
+#SBATCH -o /lustre/home/cchs/eaguayo/idearq-rag/logs/smoke-ab-%j.out
+#SBATCH -e /lustre/home/cchs/eaguayo/idearq-rag/logs/smoke-ab-%j.err
 
 # ============================================================
 # IDEArq RAG — A/B smoke: the five graph-only questions answered twice.
@@ -29,9 +29,9 @@
 
 set -uo pipefail
 
-export HOME="${HOME:-/home/csic/usi/eag}"
-export STORE="${STORE:-/mnt/netapp1/Store_CSIC/home/csic/usi/eag}"
-export LUSTRE="${LUSTRE:-/mnt/lustre/scratch/nlsas/home/csic/usi/eag}"
+export HOME="${HOME:-/lustre/home/cchs/eaguayo}"
+export STORE="${STORE:-/lustre/home/cchs/eaguayo}"
+export LUSTRE="${LUSTRE:-/lustre/home/cchs/eaguayo}"
 # Without this Python block-buffers stdout when it is not a TTY and the log
 # stays empty until the process exits — progress becomes invisible.
 export PYTHONUNBUFFERED=1
@@ -44,8 +44,8 @@ fi
 log() { echo "[$(date -Is)] $*"; }
 
 SCRIPT="$STORE/idearq-rag/scripts/smoke_weaviate_ab.py"
-SERVICES_ENV="$LUSTRE/idearq-rag/services.env"
-PY="$LUSTRE/idearq-rag/env_rag/bin/python"
+SERVICES_ENV="$HOME/services/config/services.env"
+PY="$HOME/envs/idearq-rag/bin/python"
 CORPUS="$LUSTRE/idearq-rag/pdftext"
 
 log "=========================================================="
@@ -54,10 +54,7 @@ log "script=$SCRIPT"
 log "=========================================================="
 
 if [ ! -x "$PY" ]; then
-    PY="$STORE/idearq-rag/env_rag/bin/python"
-fi
-if [ ! -x "$PY" ]; then
-    log "ERROR: env_rag python not found under LUSTRE or STORE"
+    log "ERROR: venv python not found under LUSTRE or STORE (expected $HOME/envs/idearq-rag)"
     exit 2
 fi
 if [ ! -f "$SCRIPT" ]; then
