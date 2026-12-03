@@ -438,6 +438,38 @@ def gen_think_setting() -> Optional[bool]:
     return raw == "1"
 
 
+def judge_think_setting() -> Optional[bool]:
+    """JUDGE_THINK: unset/empty -> None (call unchanged), '0' -> False, '1' -> True."""
+    raw = os.environ.get("JUDGE_THINK", "").strip()
+    if raw == "":
+        return None
+    if raw not in ("0", "1"):
+        raise ValueError("JUDGE_THINK must be unset, 0 or 1, got: " + raw)
+    return raw == "1"
+
+
+def judge_llm_kwargs(ollama_base: str) -> dict:
+    """ChatOllama arguments for the RAGAS judge.
+
+    The legacy ``think=False`` is kept so an unset JUDGE_THINK leaves the call
+    exactly as before, but langchain_ollama 0.3.4 ignores ``think``: the only
+    switch it honours is ``reasoning``, set here from JUDGE_THINK.
+    """
+    kwargs = dict(
+        model=RAGAS_JUDGE,
+        temperature=0.1,
+        format="json",
+        num_ctx=RAGAS_JUDGE_NUM_CTX,
+        num_predict=RAGAS_JUDGE_NUM_PREDICT,
+        think=False,
+        base_url=ollama_base,
+    )
+    think = judge_think_setting()
+    if think is not None:
+        kwargs["reasoning"] = think
+    return kwargs
+
+
 def get_gen_llm(llm_key: str, temperature: float, ollama_base: str):
     from langchain_ollama import ChatOllama
 
@@ -1016,15 +1048,7 @@ def build_judge(ollama_base: str):
                     response = response[a:b + 1]
             return response
 
-    raw_judge = ChatOllama(
-        model=RAGAS_JUDGE,
-        temperature=0.1,
-        format="json",
-        num_ctx=RAGAS_JUDGE_NUM_CTX,
-        num_predict=RAGAS_JUDGE_NUM_PREDICT,
-        think=False,
-        base_url=ollama_base,
-    )
+    raw_judge = ChatOllama(**judge_llm_kwargs(ollama_base))
     judge_llm = JSONCleaningLLM(raw_judge)
     judge_emb = LangchainEmbeddingsWrapper(
         HuggingFaceEmbeddings(

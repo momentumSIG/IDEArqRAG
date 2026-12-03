@@ -33,7 +33,7 @@ NEW_TAGS = {
     "Qwen3.8-27B": "hf.co/unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M",
     "Muse-Glimmer-30B": "hf.co/unsloth/Muse-Glimmer-30B-GGUF:UD-Q4_K_XL",
 }
-ENV_KEYS = ("BRIDGE_LLMS", "ONLY_LLM", "ONLY_EMBEDDING", "GEN_THINK")
+ENV_KEYS = ("BRIDGE_LLMS", "ONLY_LLM", "ONLY_EMBEDDING", "GEN_THINK", "JUDGE_THINK")
 
 
 @contextlib.contextmanager
@@ -167,6 +167,35 @@ def test_gen_think_zero_and_one():
     with env(GEN_THINK="1"), fake_ollama() as calls:
         rf.get_gen_llm("Qwen3.8-27B", 0.3, "http://x")
     assert calls[0]["reasoning"] is True
+
+
+def test_judge_kwargs_unset_are_unchanged():
+    # Unset JUDGE_THINK keeps the judge call exactly as before this change,
+    # including the legacy think=False that langchain_ollama 0.3.4 ignores.
+    with env():
+        kw = rf.judge_llm_kwargs("http://x")
+    assert kw == dict(
+        model=rf.RAGAS_JUDGE, temperature=0.1, format="json",
+        num_ctx=rf.RAGAS_JUDGE_NUM_CTX, num_predict=rf.RAGAS_JUDGE_NUM_PREDICT,
+        think=False, base_url="http://x",
+    ), kw
+    assert "reasoning" not in kw
+
+
+def test_judge_think_zero_and_one_set_reasoning():
+    with env(JUDGE_THINK="0"):
+        assert rf.judge_llm_kwargs("http://x")["reasoning"] is False
+    with env(JUDGE_THINK="1"):
+        assert rf.judge_llm_kwargs("http://x")["reasoning"] is True
+
+
+def test_judge_think_invalid_raises():
+    with env(JUDGE_THINK="yes"):
+        try:
+            rf.judge_llm_kwargs("http://x")
+        except ValueError:
+            return
+    raise AssertionError("JUDGE_THINK=yes must raise")
 
 
 def test_gen_think_in_cache_key():

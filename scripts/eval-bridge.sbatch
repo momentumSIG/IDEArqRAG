@@ -64,6 +64,9 @@ export GEO_CITY_COORDS_FILE="${GEO_CITY_COORDS_FILE:-$REPO/data/geo/capitales_pr
 export CAP_PER_FILE="${CAP_PER_FILE:-3}"
 # Generator reasoning: off for the grid unless overridden (0 off, 1 on).
 export GEN_THINK="${GEN_THINK:-0}"
+# Judge reasoning off: RAGAS asks for short JSON verdicts and reasoning tokens
+# share the judge's num_predict budget, truncating the JSON.
+export JUDGE_THINK="${JUDGE_THINK:-0}"
 # Comma-separated src.config.LLMS keys; empty = the three historical models.
 export BRIDGE_LLMS="${BRIDGE_LLMS:-}"
 
@@ -79,7 +82,7 @@ TAG="${TAG:-}"
 log "=========================================================="
 log "eval-bridge: node=$(hostname -s) job=${SLURM_JOB_ID:-?}"
 log "RERANK=$RERANK RESUME=$RESUME SMOKE=$SMOKE LIMIT_QUESTIONS=$LIMIT_QUESTIONS LIMIT_COMBOS=$LIMIT_COMBOS OFFSET=$COMBO_OFFSET STRIDE=$COMBO_STRIDE TAG=$TAG"
-log "judge=$RAGAS_JUDGE ctx=$RAGAS_JUDGE_NUM_CTX num_predict=$RAGAS_JUDGE_NUM_PREDICT | llms=${BRIDGE_LLMS:-default} gen_think=$GEN_THINK | gen_num_predict=$EVAL_NUM_PREDICT | ragas_workers=$RAGAS_MAX_WORKERS"
+log "judge=$RAGAS_JUDGE ctx=$RAGAS_JUDGE_NUM_CTX num_predict=$RAGAS_JUDGE_NUM_PREDICT | llms=${BRIDGE_LLMS:-default} gen_think=$GEN_THINK judge_think=$JUDGE_THINK | gen_num_predict=$EVAL_NUM_PREDICT | ragas_workers=$RAGAS_MAX_WORKERS"
 if command -v nvidia-smi >/dev/null 2>&1; then
     log "GPU: $(nvidia-smi --query-gpu=name,memory.total --format=csv,noheader 2>/dev/null | tr '\n' ';')"
 else
