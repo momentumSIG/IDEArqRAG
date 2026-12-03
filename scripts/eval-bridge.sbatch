@@ -8,7 +8,7 @@
 # Ollama of this job, not because the scheduler demands it.
 #SBATCH --cpus-per-task=32
 #SBATCH --mem=64G
-#SBATCH --gres=gpu:a100:1
+#SBATCH --gres=gpu:h200:1
 #SBATCH -o /lustre/home/cchs/eaguayo/idearq-rag/logs/eval-bridge-%j.out
 #SBATCH -e /lustre/home/cchs/eaguayo/idearq-rag/logs/eval-bridge-%j.err
 #SBATCH --export=ALL
@@ -62,6 +62,10 @@ export RAGAS_JUDGE_NUM_PREDICT="${RAGAS_JUDGE_NUM_PREDICT:-1024}"
 export GEO_USE_CITY_COORDS="${GEO_USE_CITY_COORDS:-1}"
 export GEO_CITY_COORDS_FILE="${GEO_CITY_COORDS_FILE:-$REPO/data/geo/capitales_provincias.csv}"
 export CAP_PER_FILE="${CAP_PER_FILE:-3}"
+# Generator reasoning: off for the grid unless overridden (0 off, 1 on).
+export GEN_THINK="${GEN_THINK:-0}"
+# Comma-separated src.config.LLMS keys; empty = the three historical models.
+export BRIDGE_LLMS="${BRIDGE_LLMS:-}"
 
 RERANK="${RERANK:-both}"
 RESUME="${RESUME:-0}"
@@ -75,7 +79,7 @@ TAG="${TAG:-}"
 log "=========================================================="
 log "eval-bridge: node=$(hostname -s) job=${SLURM_JOB_ID:-?}"
 log "RERANK=$RERANK RESUME=$RESUME SMOKE=$SMOKE LIMIT_QUESTIONS=$LIMIT_QUESTIONS LIMIT_COMBOS=$LIMIT_COMBOS OFFSET=$COMBO_OFFSET STRIDE=$COMBO_STRIDE TAG=$TAG"
-log "judge=$RAGAS_JUDGE ctx=$RAGAS_JUDGE_NUM_CTX num_predict=$RAGAS_JUDGE_NUM_PREDICT | gen_num_predict=$EVAL_NUM_PREDICT | ragas_workers=$RAGAS_MAX_WORKERS"
+log "judge=$RAGAS_JUDGE ctx=$RAGAS_JUDGE_NUM_CTX num_predict=$RAGAS_JUDGE_NUM_PREDICT | llms=${BRIDGE_LLMS:-default} gen_think=$GEN_THINK | gen_num_predict=$EVAL_NUM_PREDICT | ragas_workers=$RAGAS_MAX_WORKERS"
 if command -v nvidia-smi >/dev/null 2>&1; then
     log "GPU: $(nvidia-smi --query-gpu=name,memory.total --format=csv,noheader 2>/dev/null | tr '\n' ';')"
 else
@@ -121,13 +125,32 @@ if [ "$ready" != "1" ]; then
     exit 3
 fi
 
-for model in "Qwen3-14B-GGUF:Q6_K" "Qwen3-4B-Instruct-2507-GGUF:Q8_0" "Phi-4-mini-instruct-GGUF:Q8_0" "Llama-3.2-3B-Instruct-GGUF:Q8_0"; do
-    if ! curl -s --max-time 5 "http://127.0.0.1:$PORT/api/tags" | grep -q "$model"; then
+# Required models: judge tag + tags of the effective BRIDGE_LLMS (from src/config.py).
+if ! MODEL_LIST="$(cd "$REPO" && "$PY" - <<'PYEOF'
+import os, sys
+sys.path.insert(0, ".")
+from src.config import LLMS
+keys = [k.strip() for k in os.environ.get("BRIDGE_LLMS", "").split(",") if k.strip()]
+keys = keys or ["Phi-4-mini", "Qwen3-4B-Instruct-2507", "Llama-3.2-3B-Instruct"]
+unknown = [k for k in keys if k not in LLMS]
+if unknown:
+    sys.exit("unknown BRIDGE_LLMS keys: " + ", ".join(unknown))
+tags = [os.environ["RAGAS_JUDGE"]] + [LLMS[k] for k in keys]
+print("\n".join(dict.fromkeys(t.split("/", 2)[-1] if t.startswith("hf.co/") else t for t in tags)))
+PYEOF
+)"; then
+    log "ERROR: could not resolve the model list from BRIDGE_LLMS"
+    kill "$OPID" 2>/dev/null || true
+    exit 2
+fi
+while IFS= read -r model; do
+    [ -n "$model" ] || continue
+    if ! curl -s --max-time 5 "http://127.0.0.1:$PORT/api/tags" | grep -qF "$model"; then
         log "ERROR: model not found in $OLLAMA_MODELS: $model"
         kill "$OPID" 2>/dev/null || true
         exit 3
     fi
-done
+done <<< "$MODEL_LIST"
 log "private ollama ready pid=$OPID"
 
 # Weaviate: prefer the long-lived endpoint file written by weaviate-long.sbatch.

@@ -38,7 +38,7 @@ load_dotenv(PROJECT_ROOT / ".env", override=True)
 
 import run_fase as rf  # noqa: E402
 from data.eval_gold_labels import GOLD_LABELS, gold_docs  # noqa: E402
-from src.config import collection_name  # noqa: E402
+from src.config import LLMS, collection_name  # noqa: E402
 
 BRIDGE_EMBEDDINGS = [
     "gte-multilingual-base",
@@ -78,6 +78,7 @@ CSV_COLUMNS = [
     "completion_tokens_judge", "total_tokens", "faithfulness",
     "context_precision", "context_recall", "answer_correctness",
     "hit_at_k", "reciprocal_rank", "hit_at_5", "mrr_at_5", "labelled", "error",
+    "llm_tag", "judge_model", "gen_think",
 ]
 
 
@@ -192,6 +193,21 @@ def _check_collections(client) -> Dict[str, int]:
     return counts
 
 
+def _effective_llms() -> List[str]:
+    """BRIDGE_LLMS (comma-separated LLMS keys); unset/empty -> the default three."""
+    raw = os.environ.get("BRIDGE_LLMS", "").strip()
+    if not raw:
+        return list(BRIDGE_LLMS)
+    keys = [k.strip() for k in raw.split(",") if k.strip()]
+    unknown = [k for k in keys if k not in LLMS]
+    if unknown or not keys:
+        raise ValueError(
+            "BRIDGE_LLMS has keys not in src.config.LLMS: %s (known: %s)"
+            % (", ".join(unknown) or raw, ", ".join(sorted(LLMS)))
+        )
+    return keys
+
+
 def _combos(rerank_mode: str) -> List[Dict[str, Any]]:
     modes = {
         "both": [False, True],
@@ -200,11 +216,12 @@ def _combos(rerank_mode: str) -> List[Dict[str, Any]]:
     }[rerank_mode]
     only_embedding = os.environ.get("ONLY_EMBEDDING", "").strip()
     only_llm = os.environ.get("ONLY_LLM", "").strip()
+    effective_llms = _effective_llms()
     embeddings = [only_embedding] if only_embedding else BRIDGE_EMBEDDINGS
-    llms = [only_llm] if only_llm else BRIDGE_LLMS
+    llms = [only_llm] if only_llm else effective_llms
     if only_embedding and only_embedding not in BRIDGE_EMBEDDINGS:
         raise ValueError("ONLY_EMBEDDING is not in the bridge grid: " + only_embedding)
-    if only_llm and only_llm not in BRIDGE_LLMS:
+    if only_llm and only_llm not in effective_llms:
         raise ValueError("ONLY_LLM is not in the bridge grid: " + only_llm)
 
     combos: List[Dict[str, Any]] = []
@@ -267,8 +284,15 @@ def _done_keys(path: Optional[Path]) -> set:
 
 def _write_rows(path: Path, rows: List[Dict[str, Any]]) -> None:
     new_file = not path.is_file() or path.stat().st_size == 0
+    fieldnames = CSV_COLUMNS
+    if not new_file:
+        # Resume onto an existing file: keep that file's header (new columns dropped).
+        with path.open("r", encoding="utf-8", newline="") as fh:
+            header = next(csv.reader(fh), None)
+        if header:
+            fieldnames = header
     with path.open("a", encoding="utf-8", newline="") as fh:
-        writer = csv.DictWriter(fh, fieldnames=CSV_COLUMNS, extrasaction="ignore")
+        writer = csv.DictWriter(fh, fieldnames=fieldnames, extrasaction="ignore")
         if new_file:
             writer.writeheader()
         for row in rows:
@@ -342,6 +366,9 @@ def _build_row(
         "context_recall": metrics.get("context_recall"),
         "answer_correctness": metrics.get("answer_correctness"),
         "error": error,
+        "llm_tag": LLMS.get(combo["llm"], combo["llm"]),
+        "judge_model": rf.RAGAS_JUDGE,
+        "gen_think": {None: "", False: "0", True: "1"}[rf.gen_think_setting()],
     }
     row.update(_retrieval_metrics(row["question"], candidates, context_docs))
     return row

@@ -382,7 +382,7 @@ def load_items(smoke: bool) -> List[Dict[str, Any]]:
 # Embeddings / retrieval (ported from the evaluation notebook)
 # ---------------------------------------------------------------------------
 _EMB_CACHE: Dict[str, Any] = {}
-_LLM_CACHE: Dict[Tuple[str, float], Any] = {}
+_LLM_CACHE: Dict[Tuple[str, float, Optional[bool]], Any] = {}
 _MQ_LLMS: Dict[str, Any] = {}
 
 
@@ -428,21 +428,36 @@ def load_embeddings(key: str):
     return emb
 
 
+def gen_think_setting() -> Optional[bool]:
+    """GEN_THINK: unset/empty -> None (model default), '0' -> False, '1' -> True."""
+    raw = os.environ.get("GEN_THINK", "").strip()
+    if raw == "":
+        return None
+    if raw not in ("0", "1"):
+        raise ValueError("GEN_THINK must be unset, 0 or 1, got: " + raw)
+    return raw == "1"
+
+
 def get_gen_llm(llm_key: str, temperature: float, ollama_base: str):
     from langchain_ollama import ChatOllama
 
     from src.config import LLMS
 
-    cache_key = (llm_key, float(temperature))
+    think = gen_think_setting()
+    cache_key = (llm_key, float(temperature), think)
     if cache_key not in _LLM_CACHE:
         model = LLMS.get(llm_key, llm_key)
-        _LLM_CACHE[cache_key] = ChatOllama(
+        kwargs: Dict[str, Any] = dict(
             model=model,
             temperature=float(temperature),
             num_ctx=16384,
             num_predict=GEN_NUM_PREDICT,
             base_url=ollama_base,
         )
+        if think is not None:
+            # langchain_ollama 0.3.4 names the field `reasoning` (`think` is ignored).
+            kwargs["reasoning"] = think
+        _LLM_CACHE[cache_key] = ChatOllama(**kwargs)
     return _LLM_CACHE[cache_key]
 
 
