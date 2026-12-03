@@ -1,0 +1,144 @@
+# Plan: new generator models with the Qwen3-14B judge
+
+Rerun the complete evaluation grid with three larger generator LLMs and judge
+every answer with Qwen3-14B Q6_K. Decided by the user on 2026-12-02.
+
+Status: plan. Nothing here has run yet.
+
+## 1. Decisions
+
+| Decision | Choice |
+|---|---|
+| New generators | `Nemotron-3.5-Lightning-30B-A3B`, `Qwen3.8-27B`, `Muse-Glimmer-30B` |
+| Scope | the complete grid again, same axes as the 1512-combo run, LLM axis replaced |
+| Judge | `hf.co/unsloth/Qwen3-14B-GGUF:Q6_K` |
+| Current generators (Qwen3-4B, Llama-3.2-3B, Phi-4-mini) | **not** re-judged |
+
+### What this design can and cannot conclude
+
+- It ranks the three new generators against each other under one judge.
+- It **cannot** compare them with the current generators: those were judged by a
+  different (smaller) model, so any difference mixes generator and judge
+  effects. Statements like "model X beats Qwen3-4B" are out of scope for this
+  run. The user chose this knowingly; a staged alternative (re-judge the current
+  answers with the 14B) was offered and declined.
+- `Qwen3.8-27B` is judged by a Qwen3 model. The analysis already flags
+  self-preference between generator and judge of the same family
+  (`docs/analisis-grid-completo-20261122.md` §11.1, 5b); here it may favour
+  Qwen3.8-27B over the other two. Report it next to every ranking.
+- Retrieval metrics (hit@k, MRR) do not depend on the generator. They will
+  reproduce the previous grid and add no information; the new signal is in
+  faithfulness, context_precision, context_recall and answer_correctness.
+
+## 2. Grid
+
+Same runner and axes as the final grid (`scripts/run_bridge.py`, `_combos()`):
+
+| Axis | Values | n |
+|---|---|---|
+| Embedding | `gte-multilingual-base`, `e5-large-instruct` | 2 |
+| Generator | the three new models | 3 |
+| Prompt | zero_shot, one_shot, few_shot | 3 |
+| Temperature | 0.3, 0.5, 0.7 | 3 |
+| Strategy | vector, hybrid_0.3, hybrid_0.5, hybrid_0.7, mq_vector, mq_hybrid_0.5, geo_route | 7 |
+| Rerank | off, on | 2 |
+| Graph context | off, on | 2 |
+
+2 x 3 x 3 x 3 x 7 x 2 x 2 = **1512 combos x 34 questions = 51,408 rows**.
+Fixed: candidate_k 10, context_k 5, cap_per_file 3, `num_ctx` 16384,
+`num_predict` 1024, chunking 800/50 (current collections).
+
+## 3. Models on DRAGO
+
+All four are already pulled in `~/services/ollama/models`:
+
+| Model | Ollama tag | Size |
+|---|---|---|
+| Nemotron-3.5-Lightning-30B-A3B (MoE, ~3B active) | `hf.co/unsloth/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF:UD-Q4_K_M` | 25.3 GB |
+| Qwen3.8-27B | `hf.co/unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M` | 17.4 GB |
+| Muse-Glimmer-30B | `hf.co/unsloth/Muse-Glimmer-30B-GGUF:UD-Q4_K_XL` | 19.7 GB |
+| Judge Qwen3-14B | `hf.co/unsloth/Qwen3-14B-GGUF:Q6_K` | 12.1 GB |
+
+The generator and the judge are resident together
+(`OLLAMA_MAX_LOADED_MODELS=2`): 30-38 GB of weights plus KV caches for
+`num_ctx` 16384 (generator) and 32768 (judge) per parallel slot.
+
+## 4. Cost
+
+Only throughput evidence in the repo: the last repair pass of the previous grid
+processed 523 rows in 3 h 44 min, about **140 rows/h**, with a 4B generator,
+the judge and `OLLAMA_NUM_PARALLEL=8` on one A100
+(`docs/analisis-grid-completo-20261122.md:225`).
+
+- At that rate 51,408 rows take ~367 GPU hours (~15 days on one GPU). That is a
+  lower bound: the new generators are 27-30B (Nemotron activates ~3B, so it
+  should be closest to the old speed).
+- Parallel slots will be fewer than 8: an OOM with 16 slots and an 8k judge
+  context already happened (`:225`), and the new weights are 4-6x larger.
+- Plan for sharding across several GPUs with `--combo-offset/--combo-stride`
+  (the previous grid used 4 shards) and for weekly resubmission: the `gpu`
+  partition ends jobs after 7 days.
+- On 2026-12-02 every A100 and H200 on DRAGO was allocated and a GPU job was
+  given a start time one week away. Queue time is part of the cost.
+
+## 5. Work packages
+
+### G1. Settle which judge the previous grid used
+
+The analysis says Qwen3-4B Q8_0 (`:234,236`); the repository defaults say
+Qwen3-14B Q6_K (`src/config.py:115`, `scripts/run_fase.py:90-91`,
+`scripts/eval-bridge.sbatch:58`). Read the `judge=` line in the `.out` logs of
+the grid jobs (`eval-bridge.sbatch:77`), which live in the NLSAS logs directory
+and are not reachable from DRAGO. Record the answer in the analysis.
+
+### G2. Runner changes (`scripts/run_bridge.py`, `scripts/eval-bridge.sbatch`)
+
+- Make the LLM list configurable (`BRIDGE_LLMS` and the `ONLY_LLM` validation
+  are hard-coded to the three current models); add the three new tags to
+  `src/config.py` `LLMS`.
+- Add `llm_tag`, `judge_model` and `run_started_at` columns: the current CSV
+  stores only the display key, no judge and no timestamp, which already caused
+  a dedup risk (`:250`).
+- Replace the hard-coded model check in `eval-bridge.sbatch` (it greps four
+  exact GGUF names and exits 3 when one is missing) with the new list.
+- Disable thinking for the generators that support it (Qwen3.8, Nemotron)
+  as the judge already does (`think=False`); otherwise reasoning tokens consume
+  the 1024-token answer budget.
+- Depends on PR #1: `eval-bridge.sbatch` is retargeted to DRAGO there.
+
+### G3. Fit check (one GPU job, smoke mode)
+
+- `SMOKE=1` (3 questions) for each generator on one combo, both A100 and H200,
+  with `nvidia-smi` sampled during the run.
+- Record: peak memory, rows/hour, `OLLAMA_NUM_PARALLEL` that fits, whether any
+  answer is truncated at 1024 tokens or contains reasoning text, judge parse
+  failure rate with the 14B.
+- Output: the shard plan (number of shards, partition, GPU type, wall time).
+
+### G4. Full grid
+
+- Unique `TAG` per run (`--resume` globs by tag), shards per G3, merge with
+  `scripts/merge_bridge_csv.py`.
+- Acceptance: 51,408 rows, 0 error rows, retrieval metrics equal to the previous
+  grid per (embedding, strategy, rerank, graph) within 0.01 (they do not depend
+  on the generator, so a mismatch reveals a retrieval regression).
+
+### G5. Analysis
+
+- New document `docs/analisis-generadores-14b-<date>.md`: ranking of the three
+  generators per metric, RAGAS coverage (expected higher than the 72-93 % of the
+  4B judge), the limits from §1 next to every table.
+
+## 6. Dependency with the chunking task
+
+A separate next task will test semantic chunking with Chonkie and the current
+splitter with a larger chunk size and overlap. Chunking changes the text every
+generator receives, and each variant needs new Weaviate collections and a
+reindex (`AGENTS.md`, gotcha 7). If this grid runs first on 800/50, its winner
+may not hold under the new chunking. The order of the two tasks is an open
+decision.
+
+## 7. Open decisions
+
+1. Order: generator grid first, or chunking first.
+2. GPU budget: how many shards in parallel and for how long.
