@@ -1,19 +1,20 @@
 #!/bin/bash
 #SBATCH -J viz-geo-check
-#SBATCH -p viz
+#SBATCH -p express
 #SBATCH -N 1
 #SBATCH -n 1
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=8G
-# viz tops out at 8 h (sinfo: viz up 8:00:00). The 2026-10-01 run (job
-# 10180170, same 8 questions, single strategy) finished in 3h41m, so the full
-# budget is headroom for a slower judge, not a guess.
+# DRAGO: the NLSAS `viz` partition does not exist here. This runs on
+# `express` (10 h ceiling), which leaves headroom over the 8 h budget. The
+# 2026-10-01 NLSAS run (job 10180170, same 8 questions, single strategy)
+# finished in 3h41m, so the budget is headroom for a slower judge, not a guess.
 #SBATCH --time=08:00:00
-#SBATCH -o /mnt/lustre/scratch/nlsas/home/csic/usi/eag/idearq-rag/logs/viz-geo-check-%j.out
-#SBATCH -e /mnt/lustre/scratch/nlsas/home/csic/usi/eag/idearq-rag/logs/viz-geo-check-%j.err
+#SBATCH -o /lustre/home/cchs/eaguayo/idearq-rag/logs/viz-geo-check-%j.out
+#SBATCH -e /lustre/home/cchs/eaguayo/idearq-rag/logs/viz-geo-check-%j.err
 
 # ============================================================
-# IDEArq RAG — geo-route smoke on the viz partition.
+# IDEArq RAG — geo-route smoke (NLSAS: viz partition; DRAGO: express).
 #
 # Re-run of the 8-question smoke that produced job 10180170's CSV, now with:
 #   * fix 1 (empty filter is visible: route -> VACIO, n_docs=0, no top-k fallback)
@@ -28,9 +29,9 @@
 
 set -uo pipefail
 
-export HOME="${HOME:-/home/csic/usi/eag}"
-export STORE="${STORE:-/mnt/netapp1/Store_CSIC/home/csic/usi/eag}"
-export LUSTRE="${LUSTRE:-/mnt/lustre/scratch/nlsas/home/csic/usi/eag}"
+export HOME="${HOME:-/lustre/home/cchs/eaguayo}"
+export STORE="${STORE:-/lustre/home/cchs/eaguayo}"
+export LUSTRE="${LUSTRE:-/lustre/home/cchs/eaguayo}"
 
 if ! type module >/dev/null 2>&1; then
     # shellcheck disable=SC1091
@@ -44,8 +45,8 @@ log() { echo "[$(date -Is)] $*"; }
 
 NOTEBOOK="$STORE/idearq-rag/notebooks/evaluation/viz-geo-check.ipynb"
 OUT_NB="$LOGS/viz-geo-check-${SLURM_JOB_ID:-manual}.ipynb"
-SERVICES_ENV="$LUSTRE/idearq-rag/services.env"
-JUPYTER="$LUSTRE/idearq-rag/env_rag/bin/jupyter"
+SERVICES_ENV="$HOME/services/config/services.env"
+JUPYTER="$HOME/envs/idearq-rag/bin/jupyter"
 
 log "=========================================================="
 log "viz-geo-check: node=$(hostname -s) job=${SLURM_JOB_ID:-?}"
@@ -54,7 +55,7 @@ log "output=$OUT_NB"
 log "=========================================================="
 
 if [ ! -x "$JUPYTER" ]; then
-    log "ERROR: env_rag jupyter not found at $JUPYTER"
+    log "ERROR: venv jupyter not found at $JUPYTER"
     exit 2
 fi
 if [ ! -f "$NOTEBOOK" ]; then

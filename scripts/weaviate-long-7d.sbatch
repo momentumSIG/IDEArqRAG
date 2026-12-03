@@ -1,4 +1,11 @@
 #!/bin/bash
+
+# NLSAS LEGACY — not runnable on DRAGO.
+# DRAGO has exactly one supported way to start Weaviate:
+#   sbatch deploy/slurm/rag-services-cpu.sbatch
+#   (-> ~/services/weaviate/start_weaviate.sh, port 8090, data ~/idearq-rag/vectordb)
+# This file still points at /mnt/lustre/... and /mnt/netapp1/...; converting it
+# would create a fourth competing starter and risk two instances on one vectordb.
 #SBATCH -J weaviate-long
 #SBATCH -p long
 #SBATCH -t 7-00:00:00

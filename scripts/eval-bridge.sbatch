@@ -1,15 +1,16 @@
 #!/bin/bash
 #SBATCH -J eval-bridge
-#SBATCH -p medium
+#SBATCH -p gpu
 #SBATCH -t 48:00:00
 #SBATCH -N 1
 #SBATCH -n 1
-# CESGA rule: 1 GPU => 32 CPUs.
+# DRAGO has no CPUs = GPUs x 32 rule; 32 cores are kept for the private
+# Ollama of this job, not because the scheduler demands it.
 #SBATCH --cpus-per-task=32
 #SBATCH --mem=64G
 #SBATCH --gres=gpu:a100:1
-#SBATCH -o /mnt/lustre/scratch/nlsas/home/csic/usi/eag/idearq-rag/logs/eval-bridge-%j.out
-#SBATCH -e /mnt/lustre/scratch/nlsas/home/csic/usi/eag/idearq-rag/logs/eval-bridge-%j.err
+#SBATCH -o /lustre/home/cchs/eaguayo/idearq-rag/logs/eval-bridge-%j.out
+#SBATCH -e /lustre/home/cchs/eaguayo/idearq-rag/logs/eval-bridge-%j.err
 #SBATCH --export=ALL
 
 # Bridge: 3 embeddings x 3 LLM x 3 prompts x 3 temps x rerank off/on,
@@ -25,9 +26,9 @@
 #   sbatch --time=01:00:00 --export=ALL,SMOKE=1,LIMIT_QUESTIONS=1,LIMIT_COMBOS=2 scripts/eval-bridge.sbatch
 
 set -uo pipefail
-export HOME="${HOME:-/home/csic/usi/eag}"
-export STORE="${STORE:-/mnt/netapp1/Store_CSIC/home/csic/usi/eag}"
-export LUSTRE="${LUSTRE:-/mnt/lustre/scratch/nlsas/home/csic/usi/eag}"
+export HOME="${HOME:-/lustre/home/cchs/eaguayo}"
+export STORE="${STORE:-/lustre/home/cchs/eaguayo}"
+export LUSTRE="${LUSTRE:-/lustre/home/cchs/eaguayo}"
 
 if ! type module >/dev/null 2>&1; then
     source /etc/profile.d/modules.sh 2>/dev/null || true
@@ -46,9 +47,9 @@ export HF_HUB_CACHE="${HF_HUB_CACHE:-$HF_HOME/hub}"
 export TRANSFORMERS_OFFLINE=1
 export HF_HUB_OFFLINE=1
 
-PY="$ROOT/env_rag/bin/python"
-OLLAMA_BIN="$ROOT/ollama/bin/ollama"
-OLLAMA_MODELS_DIR="$REPO/ollama/models"
+PY="$HOME/envs/idearq-rag/bin/python"
+OLLAMA_BIN="$HOME/services/ollama/bin/ollama"
+OLLAMA_MODELS_DIR="$HOME/services/ollama/models"
 PORT=11435
 OLLAMA_HOME_DIR="${TMPDIR:-/tmp}/ollama-bridge-${SLURM_JOB_ID:-manual}"
 

@@ -1,22 +1,26 @@
 #!/bin/bash
 #SBATCH -J eval-fase
-#SBATCH -p short
+#SBATCH -p generic
 #SBATCH -N 1
 #SBATCH -n 1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=32G
-#SBATCH -o /mnt/lustre/scratch/nlsas/home/csic/usi/eag/idearq-rag/logs/eval-fase-%j.out
-#SBATCH -e /mnt/lustre/scratch/nlsas/home/csic/usi/eag/idearq-rag/logs/eval-fase-%j.err
+#SBATCH -o /lustre/home/cchs/eaguayo/idearq-rag/logs/eval-fase-%j.out
+#SBATCH -e /lustre/home/cchs/eaguayo/idearq-rag/logs/eval-fase-%j.err
 
 # ============================================================
 # IDEArq RAG — one evaluation phase (run_fase.py) on Slurm.
 #
+# DRAGO layout: one tree under $HOME (/lustre/home/cchs/eaguayo), so STORE
+# and LUSTRE share the same prefix and the venv lives in
+# $HOME/envs/idearq-rag. Partitions available: generic (15d), long (30d),
+# express (10h). There is no short/medium/viz partition on DRAGO.
+#
 # --time is NOT fixed here: override at submit time, e.g.
 #   sbatch --time=02:00:00 scripts/eval-fase.sbatch
-# CESGA derives QOS/partition FROM --time (JobSubmitPlugins =
-# require_timelimit,lua). Do NOT pass --partition/--qos by hand:
-# explicit --qos fails with "Invalid qos specification".
-# --mem is mandatory or the job is rejected by accounting policy.
+# DRAGO has no JobSubmitPlugins, so QOS/partition is NOT derived from --time:
+# keep -p on a partition that exists (generic|long|express) and never pass
+# --qos by hand. --mem stays explicit on purpose.
 #
 # Phase knobs — export before submit (or edit defaults below):
 #   export FASE=A SMOKE=1 RESUME=1
@@ -25,9 +29,9 @@
 
 set -uo pipefail
 
-export HOME="${HOME:-/home/csic/usi/eag}"
-export STORE="${STORE:-/mnt/netapp1/Store_CSIC/home/csic/usi/eag}"
-export LUSTRE="${LUSTRE:-/mnt/lustre/scratch/nlsas/home/csic/usi/eag}"
+export HOME="${HOME:-/lustre/home/cchs/eaguayo}"
+export STORE="${STORE:-/lustre/home/cchs/eaguayo}"
+export LUSTRE="${LUSTRE:-/lustre/home/cchs/eaguayo}"
 
 # Modules (same pattern as rag-services.sbatch; harmless if already loaded).
 if ! type module >/dev/null 2>&1; then
@@ -56,7 +60,7 @@ log "=========================================================="
 # (scancel the residual non-persistent job) and does NOT scancel by
 # itself unless you pass --kill-residual-weaviate with a stale PID.
 # ------------------------------------------------------------
-SERVICES_ENV="$LUSTRE/idearq-rag/services.env"
+SERVICES_ENV="$HOME/services/config/services.env"
 if [ -f "$SERVICES_ENV" ]; then
     # shellcheck disable=SC1090
     source "$SERVICES_ENV"
@@ -68,12 +72,9 @@ fi
 # ------------------------------------------------------------
 # Python: the project virtualenv on Lustre (falls back to STORE copy).
 # ------------------------------------------------------------
-PY="$LUSTRE/idearq-rag/env_rag/bin/python"
+PY="$HOME/envs/idearq-rag/bin/python"
 if [ ! -x "$PY" ]; then
-    PY="$STORE/idearq-rag/env_rag/bin/python"
-fi
-if [ ! -x "$PY" ]; then
-    log "ERROR: env_rag python not found under $LUSTRE or $STORE"
+    log "ERROR: venv python not found under $LUSTRE or $STORE (expected $HOME/envs/idearq-rag)"
     exit 2
 fi
 
