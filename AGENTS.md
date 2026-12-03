@@ -33,6 +33,12 @@ sbatch deploy/slurm/rag-ollama.sbatch         # Ollama, -p gpu
 #    → each starter keeps its own file (`weaviate.env`, `ollama.env`) and merges
 #      its keys into `services.env`, which is the file every repo script sources.
 #    → logs: $HOME/services/logs/{weaviate.log,ollama.log}
+#    → Weaviate self-chains: each run queues its successor with
+#      --dependency=afterany:<job>, so it comes back after the 7-day limit, a
+#      crash, or a hang (ready endpoint down ~5 min). afterany means the two
+#      never overlap. Stop: touch ~/services/config/weaviate.nochain and
+#      scancel -n rag-weaviate. Three runs shorter than 10 min in a row stop
+#      the chain (counter in ~/services/config/weaviate.chain_fast_failures).
 #    → both starters refuse to launch when the node recorded in their .env
 #      still answers, so a second instance on the same vectordb is blocked.
 #    → unlike NLSAS's start_rag.sh, they do NOT auto-submit the smoke:
