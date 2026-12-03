@@ -156,15 +156,19 @@ while IFS= read -r model; do
 done <<< "$MODEL_LIST"
 log "private ollama ready pid=$OPID"
 
-# Weaviate: prefer the long-lived endpoint file written by weaviate-long.sbatch.
-WEAVIATE_ENV="$ROOT/services-weaviate.env"
-if [ -f "$WEAVIATE_ENV" ]; then
-    # shellcheck disable=SC1090
-    source "$WEAVIATE_ENV"
-else
-    # shellcheck disable=SC1090
-    source "$ROOT/services.env"
-fi
+# Weaviate: on DRAGO the endpoint lives in ~/services/config/services.env,
+# written by deploy/slurm/rag-services-cpu.sbatch (port 8090, not 8080).
+# The NLSAS files under $ROOT are kept only as a fallback.
+WEAVIATE_ENV="$HOME/services/config/services.env"
+for candidate in "$WEAVIATE_ENV" "$ROOT/services-weaviate.env" "$ROOT/services.env"; do
+    if [ -f "$candidate" ]; then
+        WEAVIATE_ENV="$candidate"
+        # shellcheck disable=SC1090
+        source "$candidate"
+        break
+    fi
+done
+log "weaviate env=$WEAVIATE_ENV url=${WEAVIATE_URL:-missing}"
 
 if [ -z "${WEAVIATE_URL:-}" ]; then
     log "ERROR: WEAVIATE_URL missing in $WEAVIATE_ENV / services.env"
@@ -194,9 +198,19 @@ if [ "$RESUME" = "1" ]; then ARGS+=(--resume); fi
 if [ "$LIMIT_QUESTIONS" != "0" ]; then ARGS+=(--limit-questions "$LIMIT_QUESTIONS"); fi
 if [ "$LIMIT_COMBOS" != "0" ]; then ARGS+=(--limit-combos "$LIMIT_COMBOS"); fi
 
+# GPU_MONITOR=1 samples GPU memory every 10 s (fit check, plan G3).
+MON_PID=""
+if [ "${GPU_MONITOR:-0}" = "1" ] && command -v nvidia-smi >/dev/null 2>&1; then
+    nvidia-smi --query-gpu=timestamp,name,memory.used,memory.total,utilization.gpu \
+        --format=csv -l 10 > "$LOGS/gpu-${SLURM_JOB_ID:-manual}.csv" 2>&1 &
+    MON_PID=$!
+    log "gpu monitor -> $LOGS/gpu-${SLURM_JOB_ID:-manual}.csv"
+fi
+
 log "exec: $PY $REPO/scripts/run_bridge.py ${ARGS[*]}"
 "$PY" "$REPO/scripts/run_bridge.py" "${ARGS[@]}"
 rc=$?
+[ -n "$MON_PID" ] && kill "$MON_PID" 2>/dev/null || true
 log "run_bridge exit=$rc"
 kill "$OPID" 2>/dev/null || true
 exit "$rc"
