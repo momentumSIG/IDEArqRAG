@@ -21,7 +21,8 @@
 # Stop the chain:
 #   touch ~/services/config/weaviate.nochain
 #   scancel -n rag-weaviate
-# Resume it: rm ~/services/config/weaviate.nochain && sbatch <this file>
+# Resume it: rm ~/services/config/weaviate.nochain &&
+#   sbatch ~/services/weaviate/rag-services-cpu.sbatch
 #
 # Crash-loop guard: a run that ends in less than CHAIN_MIN_RUN_S counts as a
 # fast failure; after CHAIN_MAX_FAST_FAILS in a row the queued successor is
@@ -35,7 +36,10 @@ START_SCRIPT="${START_SCRIPT:-$HOME/services/weaviate/start_weaviate.sh}"
 CONFIG_DIR="${CONFIG_DIR:-$HOME/services/config}"
 SERVICES_ENV="$CONFIG_DIR/weaviate.env"
 LOG_FILE="${LOG_FILE:-$HOME/services/logs/weaviate.log}"
-CHAIN_SCRIPT="${CHAIN_SCRIPT:-$HOME/idearq-rag/deploy/slurm/rag-services-cpu.sbatch}"
+# Successors are submitted from an installed copy, not from the repo: the repo
+# path changes with the checked-out branch and could vanish or regress.
+# Install/update: cp deploy/slurm/rag-services-cpu.sbatch ~/services/weaviate/
+CHAIN_SCRIPT="${CHAIN_SCRIPT:-$HOME/services/weaviate/rag-services-cpu.sbatch}"
 NOCHAIN_FILE="$CONFIG_DIR/weaviate.nochain"
 FAILS_FILE="$CONFIG_DIR/weaviate.chain_fast_failures"
 CHAIN_MIN_RUN_S="${CHAIN_MIN_RUN_S:-600}"
