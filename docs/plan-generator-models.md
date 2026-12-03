@@ -13,6 +13,21 @@ Status: plan. Nothing here has run yet.
 | Scope | the complete grid again, same axes as the 1512-combo run, LLM axis replaced |
 | Judge | `hf.co/unsloth/Qwen3-14B-GGUF:Q6_K` |
 | Current generators (Qwen3-4B, Llama-3.2-3B, Phi-4-mini) | **not** re-judged |
+| Generator reasoning ("thinking") | **off** for the grid (`GEN_THINK=0`, configurable) |
+| GPU | H200 (`--gres=gpu:h200:1`, partition `gpu`) |
+
+### Why reasoning is off
+
+- Same conditions for all three models and for the 1512 combos: a model that
+  thinks and one that does not would differ in two things at once.
+- Budget: reasoning tokens count against `num_predict` 1024 and would truncate
+  the answer; raising the cap multiplies the output tokens, and generation
+  time is already the main cost (section 4).
+- The judge must score the final answer only; reasoning text left in the answer
+  would distort faithfulness and answer_correctness.
+- Whether reasoning helps is a separate question. It can be answered later with
+  a small ablation on the winning model (one combo, 34 questions, `GEN_THINK=0`
+  vs `1` with a larger `num_predict`), not by doubling the grid.
 
 ### What this design can and cannot conclude
 
@@ -63,6 +78,11 @@ The generator and the judge are resident together
 (`OLLAMA_MAX_LOADED_MODELS=2`): 30-38 GB of weights plus KV caches for
 `num_ctx` 16384 (generator) and 32768 (judge) per parallel slot.
 
+DRAGO's `gpu` partition has 8 nodes with `gpu:h200:8` and 2 nodes with
+`gpu:a100:4`. An H200 carries 141 GB of memory (NVIDIA specification, not yet
+measured here), which leaves room for both models and several parallel slots;
+the grid targets H200. The fit check (G3) measures the real slot count.
+
 ## 4. Cost
 
 Only throughput evidence in the repo: the last repair pass of the previous grid
@@ -101,15 +121,17 @@ and are not reachable from DRAGO. Record the answer in the analysis.
   a dedup risk (`:250`).
 - Replace the hard-coded model check in `eval-bridge.sbatch` (it greps four
   exact GGUF names and exits 3 when one is missing) with the new list.
-- Disable thinking for the generators that support it (Qwen3.8, Nemotron)
-  as the judge already does (`think=False`); otherwise reasoning tokens consume
-  the 1024-token answer budget.
+- Generator reasoning controlled by `GEN_THINK` (default `0`), passed to
+  `ChatOllama` the way the judge already disables it (`think=False`,
+  `scripts/run_fase.py:1010`), and recorded in a `gen_think` column. Default
+  off keeps the current models' behaviour unchanged.
+- `eval-bridge.sbatch` requests `--gres=gpu:h200:1` on `-p gpu`.
 - Depends on PR #1: `eval-bridge.sbatch` is retargeted to DRAGO there.
 
 ### G3. Fit check (one GPU job, smoke mode)
 
-- `SMOKE=1` (3 questions) for each generator on one combo, both A100 and H200,
-  with `nvidia-smi` sampled during the run.
+- `SMOKE=1` (3 questions) for each generator on one combo, on one H200,
+  with `nvidia-smi` sampled during the run; try `OLLAMA_NUM_PARALLEL` 4, 8, 16.
 - Record: peak memory, rows/hour, `OLLAMA_NUM_PARALLEL` that fits, whether any
   answer is truncated at 1024 tokens or contains reasoning text, judge parse
   failure rate with the 14B.
