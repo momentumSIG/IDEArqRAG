@@ -32,6 +32,10 @@ NEW_TAGS = {
         "hf.co/unsloth/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF:UD-Q4_K_M",
     "Qwen3.8-27B": "hf.co/unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M",
     "Muse-Glimmer-30B": "hf.co/unsloth/Muse-Glimmer-30B-GGUF:UD-Q4_K_XL",
+    "Qwen4-35B-A3B": "qwen4:35b-a3b",
+    "gpt-oss-120b": "gpt-oss:120b",
+    "gpt-oss-20b": "gpt-oss:20b",
+    "Mistral-Small-3.2-24B": "mistral-small3.2:latest",
 }
 ENV_KEYS = ("BRIDGE_LLMS", "ONLY_LLM", "ONLY_EMBEDDING", "GEN_THINK", "JUDGE_THINK")
 
