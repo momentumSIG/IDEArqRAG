@@ -6,7 +6,9 @@
 #SBATCH -n 1
 # DRAGO has no CPUs = GPUs x 32 rule; 32 cores are kept for the private
 # Ollama of this job, not because the scheduler demands it.
-#SBATCH --cpus-per-task=32
+#SBATCH --cpus-per-task=16
+# 16, not 32: DRAGO has no CPUs = GPUs x 32 rule. The 32 came from NLSAS and
+# made every GPU job wait for a node with 32 free cores even when a GPU was idle.
 #SBATCH --mem=64G
 #SBATCH --gres=gpu:h200:1
 #SBATCH -o /lustre/home/cchs/eaguayo/idearq-rag/logs/eval-bridge-%j.out
