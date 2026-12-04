@@ -76,7 +76,7 @@ All four are already pulled in `~/services/ollama/models`:
 | Qwen4-35B-A3B (MoE, ~3.8B active) | `qwen4:35b-a3b` | 37.0 GB |
 | gpt-oss-120b (MoE, ~5.1B active) | `gpt-oss:120b` | 65.4 GB (MXFP4) |
 | gpt-oss-20b (MoE, ~3.6B active) | `gpt-oss:20b` | 13.8 GB |
-| Mistral-Small-3.2-24B-Instruct-2506 | `mistral-small3.2:latest` | 15.2 GB |
+| Mistral-Small-3.2-24B-Instruct-2506 | `mistral-small3.2:24b-instruct-2506-q4_0` | 15.2 GB |
 
 The generator and the judge are resident together
 (`OLLAMA_MAX_LOADED_MODELS=2`): 30-38 GB of weights plus KV caches for
