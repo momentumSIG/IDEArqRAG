@@ -35,7 +35,7 @@ NEW_TAGS = {
     "Qwen4-35B-A3B": "qwen4:35b-a3b",
     "gpt-oss-120b": "gpt-oss:120b",
     "gpt-oss-20b": "gpt-oss:20b",
-    "Mistral-Small-3.2-24B": "mistral-small3.2:latest",
+    "Mistral-Small-3.2-24B": "mistral-small3.2:24b-instruct-2506-q4_0",
 }
 ENV_KEYS = ("BRIDGE_LLMS", "ONLY_LLM", "ONLY_EMBEDDING", "GEN_THINK", "JUDGE_THINK")
 
