@@ -52,8 +52,9 @@ def main() -> int:
     for path in args.inputs:
         with path.open(encoding="utf-8", newline="") as fh:
             reader = csv.DictReader(fh)
-            if not fieldnames:
-                fieldnames = list(reader.fieldnames or [])
+            for name in reader.fieldnames or []:
+                if name not in fieldnames:
+                    fieldnames.append(name)
             for row in reader:
                 rows.append(row)
 
@@ -71,7 +72,9 @@ def main() -> int:
     out = args.out or Path("data/results/bridge_3emb_full_merged_%s.csv" % stamp)
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("w", encoding="utf-8", newline="") as fh:
-        writer = csv.DictWriter(fh, fieldnames=fieldnames, extrasaction="ignore")
+        writer = csv.DictWriter(
+            fh, fieldnames=fieldnames, extrasaction="ignore", restval=""
+        )
         writer.writeheader()
         writer.writerows(merged)
 

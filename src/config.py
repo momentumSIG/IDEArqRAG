@@ -99,6 +99,16 @@ LLMS = {
     "Phi-4-mini": "hf.co/unsloth/Phi-4-mini-instruct-GGUF:Q8_0",
     "Qwen3-4B-Instruct-2507": "hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q8_0",
     "Llama-3.2-3B-Instruct": "hf.co/unsloth/Llama-3.2-3B-Instruct-GGUF:Q8_0",
+    # Generator-grid candidates (selected via BRIDGE_LLMS in scripts/run_bridge.py)
+    "Nemotron-3.5-Lightning-30B-A3B": "hf.co/unsloth/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF:UD-Q4_K_M",
+    "Qwen3.8-27B": "hf.co/unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M",
+    "Muse-Glimmer-30B": "hf.co/unsloth/Muse-Glimmer-30B-GGUF:UD-Q4_K_XL",
+    # Added 2026-12: Ollama library tags (not unsloth GGUF) because these four
+    # are published there in the exact quantisation the plan records.
+    "Qwen4-35B-A3B": "qwen4:35b-a3b",
+    "gpt-oss-120b": "gpt-oss:120b",
+    "gpt-oss-20b": "gpt-oss:20b",
+    "Mistral-Small-3.2-24B": "mistral-small3.2:24b-instruct-2506-q4_0",
 }
 LLM_TEMPERATURES = [0.3, 0.5, 0.7]
 
