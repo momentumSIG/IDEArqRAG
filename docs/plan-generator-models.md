@@ -9,7 +9,7 @@ Status: plan. Nothing here has run yet.
 
 | Decision | Choice |
 |---|---|
-| New generators | `Nemotron-3.5-Lightning-30B-A3B`, `Qwen3.8-27B`, `Muse-Glimmer-30B`, `Qwen4-35B-A3B`, `gpt-oss-120b`, `gpt-oss-20b`, `Magistral-Small-2509` |
+| New generators | `Nemotron-3.5-Lightning-30B-A3B`, `Qwen3.8-27B`, `Muse-Glimmer-30B`, `Qwen4-35B-A3B`, `gpt-oss-120b`, `gpt-oss-20b`, `Mistral-Small-3.2-24B-Instruct-2506` |
 | Scope | the complete grid again, same axes as the 1512-combo run, LLM axis replaced |
 | Judge | `hf.co/unsloth/Qwen3-14B-GGUF:Q6_K` |
 | Current generators (Qwen3-4B, Llama-3.2-3B, Phi-4-mini) | **not** re-judged |
@@ -73,10 +73,10 @@ All four are already pulled in `~/services/ollama/models`:
 | Qwen3.8-27B | `hf.co/unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M` | 17.4 GB |
 | Muse-Glimmer-30B | `hf.co/unsloth/Muse-Glimmer-30B-GGUF:UD-Q4_K_XL` | 19.7 GB |
 | Judge Qwen3-14B | `hf.co/unsloth/Qwen3-14B-GGUF:Q6_K` | 12.1 GB |
-| Qwen4-35B-A3B (MoE, ~3.8B active) | `qwen4:35b-a3b` (Ollama library, Q4_K_M) | 36-37 GB |
-| gpt-oss-120b (MoE, ~5.1B active) | `gpt-oss:120b` | about 50 GB (Q4), MXFP4 in the library |
-| gpt-oss-20b (MoE, ~3.6B active) | `gpt-oss:20b` | about 11 GB |
-| Magistral-Small-2509 | `magistral:small` (Ollama library) | about 37 GB at Q4 |
+| Qwen4-35B-A3B (MoE, ~3.8B active) | `qwen4:35b-a3b` | 37.0 GB |
+| gpt-oss-120b (MoE, ~5.1B active) | `gpt-oss:120b` | 65.4 GB (MXFP4) |
+| gpt-oss-20b (MoE, ~3.6B active) | `gpt-oss:20b` | 13.8 GB |
+| Mistral-Small-3.2-24B-Instruct-2506 | `mistral-small3.2:latest` | 15.2 GB |
 
 The generator and the judge are resident together
 (`OLLAMA_MAX_LOADED_MODELS=2`): 30-38 GB of weights plus KV caches for
@@ -173,6 +173,21 @@ decision.
 1. Order: generator grid first, or chunking first.
 2. GPU budget: how many shards in parallel and for how long.
 
+### Why not Magistral
+
+`mistralai/Magistral-Small-2509` declares `Mistral-Small-3.2-24B-Instruct-2506` as
+its base: it is the same 24B model after reasoning post-training, so it thinks by
+default and spends the answer budget on chains of thought. With `GEN_THINK=0`
+the grid would suppress exactly what that model was trained for, so the plain
+Instruct version is the honest comparison. Magistral would be the right tool for
+a dedicated reasoning ablation later.
+
+### Weights to pull
+
+131 GB in total into `~/services/ollama/models`: `qwen4:35b-a3b` 37.0 GB,
+`gpt-oss:120b` 65.4 GB, `gpt-oss:20b` 13.8 GB, `mistral-small3.2:latest`
+15.2 GB. None of them is in the local store yet.
+
 ## 8. Models evaluated and ruled out
 
 Checked on 2026-12-04 against the Hugging Face API (bf16 weight size, and a
@@ -186,7 +201,7 @@ Q4 estimate at ~2.6x compression):
 | `DeepSeek-V4-Pro` (1.6T) | - | - | no |
 | `Mistral-Large-3-675B` | - | - | no |
 | `Mistral-Small-4-119B` | 242 GB | ~93 GB | fits, but leaves little room beside the judge |
-| `Mistral-Small-3.2-24B-Instruct-2506` | 96 GB | ~37 GB | fits; older (Jun 2025), one-line swap for Magistral |
+| `Mistral-Small-3.2-24B-Instruct-2506` | 96 GB | 15.2 GB in Ollama | **chosen**: plain 24B instruct, no reasoning |
 | `Muse-Spark-Open-816B-A42B` | - | - | open weights, needs several GPUs per job |
 | `Amazon-FMR/Ergo` (1.1T / 55B active) | 2216 GB | ~600 GB | open weights, licence "other"; needs 5-8 H200s per job |
 
