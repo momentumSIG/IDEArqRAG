@@ -9,7 +9,7 @@ Status: plan. Nothing here has run yet.
 
 | Decision | Choice |
 |---|---|
-| New generators | `Nemotron-3.5-Lightning-30B-A3B`, `Qwen3.8-27B`, `Muse-Glimmer-30B` |
+| New generators | `Nemotron-3.5-Lightning-30B-A3B`, `Qwen3.8-27B`, `Muse-Glimmer-30B`, `Qwen4-35B-A3B`, `gpt-oss-120b`, `gpt-oss-20b`, `Magistral-Small-2509` |
 | Scope | the complete grid again, same axes as the 1512-combo run, LLM axis replaced |
 | Judge | `hf.co/unsloth/Qwen3-14B-GGUF:Q6_K` |
 | Current generators (Qwen3-4B, Llama-3.2-3B, Phi-4-mini) | **not** re-judged |
@@ -52,14 +52,14 @@ Same runner and axes as the final grid (`scripts/run_bridge.py`, `_combos()`):
 | Axis | Values | n |
 |---|---|---|
 | Embedding | `gte-multilingual-base`, `e5-large-instruct` | 2 |
-| Generator | the three new models | 3 |
+| Generator | the seven models in the decisions table | 7 |
 | Prompt | zero_shot, one_shot, few_shot | 3 |
 | Temperature | 0.3, 0.5, 0.7 | 3 |
 | Strategy | vector, hybrid_0.3, hybrid_0.5, hybrid_0.7, mq_vector, mq_hybrid_0.5, geo_route | 7 |
 | Rerank | off, on | 2 |
 | Graph context | off, on | 2 |
 
-2 x 3 x 3 x 3 x 7 x 2 x 2 = **1512 combos x 34 questions = 51,408 rows**.
+2 x 7 x 3 x 3 x 7 x 2 x 2 = **3528 combos x 34 questions = 119,952 rows**.
 Fixed: candidate_k 10, context_k 5, cap_per_file 3, `num_ctx` 16384,
 `num_predict` 1024, chunking 800/50 (current collections).
 
@@ -73,6 +73,10 @@ All four are already pulled in `~/services/ollama/models`:
 | Qwen3.8-27B | `hf.co/unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M` | 17.4 GB |
 | Muse-Glimmer-30B | `hf.co/unsloth/Muse-Glimmer-30B-GGUF:UD-Q4_K_XL` | 19.7 GB |
 | Judge Qwen3-14B | `hf.co/unsloth/Qwen3-14B-GGUF:Q6_K` | 12.1 GB |
+| Qwen4-35B-A3B (MoE, ~3.8B active) | `qwen4:35b-a3b` (Ollama library, Q4_K_M) | 36-37 GB |
+| gpt-oss-120b (MoE, ~5.1B active) | `gpt-oss:120b` | about 50 GB (Q4), MXFP4 in the library |
+| gpt-oss-20b (MoE, ~3.6B active) | `gpt-oss:20b` | about 11 GB |
+| Magistral-Small-2509 | `magistral:small` (Ollama library) | about 37 GB at Q4 |
 
 The generator and the judge are resident together
 (`OLLAMA_MAX_LOADED_MODELS=2`): 30-38 GB of weights plus KV caches for
@@ -90,9 +94,13 @@ processed 523 rows in 3 h 44 min, about **140 rows/h**, with a 4B generator,
 the judge and `OLLAMA_NUM_PARALLEL=8` on one A100
 (`docs/analisis-grid-completo-20261122.md:225`).
 
-- At that rate 51,408 rows take ~367 GPU hours (~15 days on one GPU). That is a
-  lower bound: the new generators are 27-30B (Nemotron activates ~3B, so it
-  should be closest to the old speed).
+- At that rate 119,952 rows take ~857 GPU hours (~36 days on one GPU). That is a
+  lower bound: five of the seven generators are 27-120B, so the realistic figure
+  is 1,500 GPU hours or more.
+- Ordering mitigation (no scope change): emit the production-configuration
+  combos first (GTE + geo_route + one_shot + t 0.5, no rerank, no graph) for all
+  seven models. The model ranking is then available after the first few hours
+  while the rest of the grid keeps filling.
 - Parallel slots will be fewer than 8: an OOM with 16 slots and an 8k judge
   context already happened (`:225`), and the new weights are 4-6x larger.
 - Plan for sharding across several GPUs with `--combo-offset/--combo-stride`
@@ -164,3 +172,23 @@ decision.
 
 1. Order: generator grid first, or chunking first.
 2. GPU budget: how many shards in parallel and for how long.
+
+## 8. Models evaluated and ruled out
+
+Checked on 2026-12-04 against the Hugging Face API (bf16 weight size, and a
+Q4 estimate at ~2.6x compression):
+
+| Model | bf16 | Q4 | Verdict |
+|---|---|---|---|
+| `GLM-5.3-Flash` | 328 GB | ~170 GB | does not fit one H200 (141 GB) |
+| `GLM-5.3` (753B) | 755 GB | - | no |
+| `DeepSeek-V4.1-Flash` | 510 GB | ~260 GB | no |
+| `DeepSeek-V4-Pro` (1.6T) | - | - | no |
+| `Mistral-Large-3-675B` | - | - | no |
+| `Mistral-Small-4-119B` | 242 GB | ~93 GB | fits, but leaves little room beside the judge |
+| `Mistral-Small-3.2-24B-Instruct-2506` | 96 GB | ~37 GB | fits; older (Jun 2025), one-line swap for Magistral |
+| `Muse-Spark-Open-816B-A42B` | - | - | open weights, needs several GPUs per job |
+
+DeepSeek and GLM have no small variant: their smallest open checkpoints are
+284B and 328 GB respectively, so they are out of reach for a single-GPU grid
+regardless of which quantisation is used.
