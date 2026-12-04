@@ -188,7 +188,14 @@ Q4 estimate at ~2.6x compression):
 | `Mistral-Small-4-119B` | 242 GB | ~93 GB | fits, but leaves little room beside the judge |
 | `Mistral-Small-3.2-24B-Instruct-2506` | 96 GB | ~37 GB | fits; older (Jun 2025), one-line swap for Magistral |
 | `Muse-Spark-Open-816B-A42B` | - | - | open weights, needs several GPUs per job |
+| `Amazon-FMR/Ergo` (1.1T / 55B active) | 2216 GB | ~600 GB | open weights, licence "other"; needs 5-8 H200s per job |
 
 DeepSeek and GLM have no small variant: their smallest open checkpoints are
 284B and 328 GB respectively, so they are out of reach for a single-GPU grid
-regardless of which quantisation is used.
+regardless of which quantisation is used. Amazon Ergo (Dec 2026, 1.1T) and
+Muse Spark Open (816B) are in the same position.
+
+Route for these if they are ever worth testing: their hosted APIs (Bedrock for
+Ergo; DeepSeek-V4-Pro and GLM-5.3-Flash are already in the opencode-go
+catalogue). That needs an API generator backend in the runner, which does not
+exist yet: the grid calls Ollama only.
